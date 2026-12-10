@@ -35,7 +35,7 @@
 
 ## 4. Süre ve hızlanma
 
-Tablo 2’deki Z2 medyanları Lenovo dizüstünde `dynamic,1` ile yapılan yerel ölçümlerden alındı. Seri ve paralel koşularda `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Tablolar 3 ve 5’te hızlanmalar her girdide aynı derleyicinin seri medyanına göre, yuvarlanmamış sürelerle hesaplandı. Clang için G2’nin paralel ölçümleri ile G3’ün seri ve paralel ölçümleri bulunmadığından ilgili değerler verilmedi.
+Tablo 2’deki seri ve Z2 medyanları Lenovo dizüstünde alındı. Z2 periyot taramasında `dynamic,1` kullanıldı. Seri ve paralel koşularda `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Tablolar 3 ve 5’te hızlanmalar her girdide aynı derleyicinin seri medyanına göre, yuvarlanmamış sürelerle hesaplandı. Clang ile G2’nin 4, 8 ve 16 thread koşuları, çakışan yerel çalıştırmalar nedeniyle tekrarlanarak ölçüldü.
 
 **Tablo 2.1. Süre (s), girdi: G1-ffi**
 
@@ -53,11 +53,11 @@ Tablo 2’deki Z2 medyanları Lenovo dizüstünde `dynamic,1` ile yapılan yerel
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | GCC: 15.523<br>Clang: 14.109 | | | GCC: 18.457 | |
-| 2 | | | | GCC: 9.024 | |
-| 4 | | | | GCC: 5.873 | |
-| 8 | | | | GCC: 4.091 | |
-| 16 | | | | GCC: 3.343 | |
+| 1 | GCC: 15.523<br>Clang: 14.109 | | | GCC: 18.457<br>Clang: 20.201 | |
+| 2 | | | | GCC: 9.024<br>Clang: 8.023 | |
+| 4 | | | | GCC: 5.873<br>Clang: 6.065 | |
+| 8 | | | | GCC: 4.091<br>Clang: 4.345 | |
+| 16 | | | | GCC: 3.343<br>Clang: 3.523 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
@@ -65,11 +65,11 @@ Tablo 2’deki Z2 medyanları Lenovo dizüstünde `dynamic,1` ile yapılan yerel
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | GCC: 9.002 | | | GCC: 9.921 | |
-| 2 | | | | GCC: 5.532 | |
-| 4 | | | | GCC: 2.934 | |
-| 8 | | | | GCC: 2.027 | |
-| 16 | | | | GCC: 1.585 | |
+| 1 | GCC: 9.002<br>Clang: 6.720 | | | GCC: 9.921<br>Clang: 15.009 | |
+| 2 | | | | GCC: 5.532<br>Clang: 5.860 | |
+| 4 | | | | GCC: 2.934<br>Clang: 3.248 | |
+| 8 | | | | GCC: 2.027<br>Clang: 2.243 | |
+| 16 | | | | GCC: 1.585<br>Clang: 1.969 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
@@ -80,8 +80,8 @@ Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için y
 | Girdi | Dış dyn.: S | Dış dyn.: E | İç: S | İç: E | Son strateji: S | Son strateji: E |
 |---|---|---|---|---|---|---|
 | G1-ffi | | | GCC: 3.671<br>Clang: 3.151 | GCC: 0.459<br>Clang: 0.394 | | |
-| G2-karisik | | | GCC: 3.795 | GCC: 0.474 | | |
-| G3-uzun | | | GCC: 4.440 | GCC: 0.555 | | |
+| G2-karisik | | | GCC: 3.795<br>Clang: 3.248 | GCC: 0.474<br>Clang: 0.406 | | |
+| G3-uzun | | | GCC: 4.440<br>Clang: 2.996 | GCC: 0.555<br>Clang: 0.375 | | |
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -95,10 +95,10 @@ Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için y
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | GCC: 0.2290 | |
-| 4 | | GCC: 0.1012 | |
-| 8 | | GCC: 0.1145 | |
-| P_fiz | | GCC: 0.1145 (yerel, p = 8) | |
+| 2 | | GCC: 0.2290<br>Clang: 0.7438 | |
+| 4 | | GCC: 0.1012<br>Clang: 0.3110 | |
+| 8 | | GCC: 0.1145<br>Clang: 0.2385 | |
+| P_fiz | | GCC: 0.1145 (yerel, p = 8)<br>Clang: 0.2385 (yerel, p = 8) | |
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
@@ -108,11 +108,11 @@ Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için y
 | Dış, `dynamic,1` | | | |
 | Dış, `guided` | | | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
-| İç, chunk = 1 (yerel seçim) | GCC: 2.595<br>Clang: 2.529 | GCC: 4.091 | GCC: 2.027 |
+| İç, chunk = 1 (GCC) / 128 (Clang) | GCC: 2.595<br>Clang: 2.225 | GCC: 4.091<br>Clang: 4.430 | GCC: 2.027<br>Clang: 2.105 |
 | İç içe / task + taskloop (Z4) | | | |
 | + `simd` (İ1) | | | |
 
-G3’te GCC ve 8 thread ile yapılan yerel chunk deneyinde 1, 8, 32 ve 128 için medyan süreler sırasıyla 1.697, 1.778, 1.749 ve 1.814 saniye oldu. Dört ayar da seri referansla uyumlu sonuç verdi. En düşük medyanı veren `dynamic,1` seçildi. Tablo 6’daki süreler bu ayarla daha sonra yapılan Tablo 2’deki `p = 8` ölçümlerinden alındı. Clang ile ayrı bir chunk taraması kaydedilmedi.
+G3’te 8 thread ile yapılan yerel chunk deneyinde 1, 8, 32 ve 128 için medyan süreler sırasıyla GCC’de 1.697, 1.778, 1.749 ve 1.814 saniye, Clang’da 2.379, 2.380, 2.351, 2.134 saniye oldu. Her iki derleyicide de dört ayar seri referansla uyumlu sonuç verdi. En düşük medyana göre GCC için `dynamic,1`, Clang için `dynamic,128` seçildi. Tablo 6, her derleyicide seçilen ayarla üç girdi için alınan `p = 8` medyanlarını gösterir.
 
 ## 5. Doğruluk ve geri bulma
 
