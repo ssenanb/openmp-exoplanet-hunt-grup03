@@ -15,6 +15,8 @@
 
 ## 2. Paralelleştirme stratejisi
 
+**Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` ile chunk boyu yeniden derleme yapmadan `OMP_SCHEDULE` üzerinden değiştirilebildi.
+
 [Z1–Z4 adımlarının nasıl gerçeklendiği anlatılmaktadır. Z4 kararı ölçümle gerekçelendirilmektedir: hangi strateji neden seçilmiştir, diğerleri hangi girdide neden geride kalmıştır. Yapılan ileri adımlar (İ1–İ5) belirtilmektedir.]
 
 ## 3. Ölçüm ortamı
@@ -32,6 +34,29 @@
 | Tekrar sayısı / raporlanan istatistik | |
 
 ## 4. Süre ve hızlanma
+
+### Z2 – Yerel ölçümler
+
+G3-uzun veri kümesi, dizüstü bilgisayarda `dynamic,8` ile farklı thread sayılarında çalıştırıldı. Aşağıdaki süreler her ayar için tek çalıştırmaya aittir.
+
+| Thread sayısı | G3 süre (s) |
+|---:|---:|
+| 1 | 6.435 |
+| 2 | 4.833 |
+| 4 | 2.837 |
+| 8 | 1.835 |
+| 16 | 1.482 |
+
+Chunk boyunu karşılaştırmak için G3’te thread sayısı 8’de sabit tutuldu. Ölçümlerde GCC 13.3, `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Her ayarda bir ısınma çalıştırmasının ardından beş süre ölçüldü ve medyan alındı.
+
+| Dağıtım | Medyan süre (s) | Seri referansla uyum |
+|---|---:|---:|
+| `dynamic,1` | 1.945 | 1/1 |
+| `dynamic,8` | 1.944 | 1/1 |
+| `dynamic,32` | 1.837 | 1/1 |
+| `dynamic,128` | 2.042 | 1/1 |
+
+Denediğimiz dört ayar arasında en düşük medyan süreyi `dynamic,32` verdi. G3 ve 8 thread için chunk boyu 32, yerel ön seçim olarak belirlendi.
 
 **Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
 
@@ -85,6 +110,8 @@
 [Tabloların yorumu: hızlanmanın nerede doygunluğa ulaştığı, Karp–Flatt e değerinin p ile nasıl değiştiği ve bunun nedeni.]
 
 ## 5. Doğruluk ve geri bulma
+
+**Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti.
 
 **Tablo 7. Geri bulma (D-dogrulama, SDE ≥ 7)**
 
