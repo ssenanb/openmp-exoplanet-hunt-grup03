@@ -15,9 +15,9 @@
 
 ## 2. Paralelleştirme stratejisi
 
-**Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` ile chunk boyu yeniden derleme yapmadan `OMP_SCHEDULE` üzerinden değiştirilebildi.
+**Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
 
-[Z1–Z4 adımlarının nasıl gerçeklendiği anlatılmaktadır. Z4 kararı ölçümle gerekçelendirilmektedir: hangi strateji neden seçilmiştir, diğerleri hangi girdide neden geride kalmıştır. Yapılan ileri adımlar (İ1–İ5) belirtilmektedir.]
+[Z1, Z3, Z4 ve uygulanan ileri adımlar burada açıklanacaktır.]
 
 ## 3. Ölçüm ortamı
 
@@ -25,58 +25,63 @@
 
 | Alan | Değer |
 |---|---|
-| Sunucu / işlemci modeli | |
+| Sunucu / işlemci modeli | Z2 yerel deneyleri: Lenovo dizüstü |
 | Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | |
 | Çekirdek türleri (ör. P/E) ve frekans | |
-| Derleyiciler ve sürümleri | |
-| Derleme bayrakları | |
-| `OMP_PLACES` / `OMP_PROC_BIND` | |
-| Tekrar sayısı / raporlanan istatistik | |
+| Derleyiciler ve sürümleri | Z2 yerel: GCC 13.3 |
+| Derleme bayrakları | Z2 yerel: `-O3 -march=native -fopenmp -Wall -Wextra` |
+| `OMP_PLACES` / `OMP_PROC_BIND` | Z2 yerel paralel ölçümler: `cores` / `close` |
+| Tekrar sayısı / raporlanan istatistik | Tablo 2: tek çalıştırma. Chunk deneyi: 1 ısınma ve 5 ölçümün medyanı. |
 
 ## 4. Süre ve hızlanma
 
-### Z2 – Yerel ölçümler
+Tablo 2’deki Z2 süreleri, dizüstünde `dynamic,8` ile yapılan tek çalıştırmalardan alındı. Tablolar 3 ve 5’teki Z2 değerleri de bu yerel sürelerden hesaplandı. Seri ve paralel çalıştırmalarda işlemciye bağlama ayarları aynı değildi. Bu nedenle bu değerler ön sonuç olarak kaydedildi.
 
-G3-uzun veri kümesi, dizüstü bilgisayarda `dynamic,8` ile farklı thread sayılarında çalıştırıldı. Aşağıdaki süreler her ayar için tek çalıştırmaya aittir.
-
-| Thread sayısı | G3 süre (s) |
-|---:|---:|
-| 1 | 6.435 |
-| 2 | 4.833 |
-| 4 | 2.837 |
-| 8 | 1.835 |
-| 16 | 1.482 |
-
-Chunk boyunu karşılaştırmak için G3’te thread sayısı 8’de sabit tutuldu. Ölçümlerde GCC 13.3, `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Her ayarda bir ısınma çalıştırmasının ardından beş süre ölçüldü ve medyan alındı.
-
-| Dağıtım | Medyan süre (s) | Seri referansla uyum |
-|---|---:|---:|
-| `dynamic,1` | 1.945 | 1/1 |
-| `dynamic,8` | 1.944 | 1/1 |
-| `dynamic,32` | 1.837 | 1/1 |
-| `dynamic,128` | 2.042 | 1/1 |
-
-Denediğimiz dört ayar arasında en düşük medyan süreyi `dynamic,32` verdi. G3 ve 8 thread için chunk boyu 32, yerel ön seçim olarak belirlendi.
-
-**Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
+**Tablo 2.1. Süre (s), girdi: G1-ffi, derleyici: GCC 13.3 (yerel)**
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | 9.672 | | | | |
 | 2 | | | | | |
 | 4 | | | | | |
-| 8 | | | | | |
+| 8 | | | | 1.976 | |
 | 16 | | | | | |
+| P_fiz = | | | | | |
+| P_mant = | | | | | |
+
+**Tablo 2.2. Süre (s), girdi: G2-karisik, derleyici: GCC 13.3 (yerel)**
+
+| p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
+|---|---|---|---|---|---|
+| 1 | 17.599 | | | | |
+| 2 | | | | | |
+| 4 | | | | | |
+| 8 | | | | 3.784 | |
+| 16 | | | | | |
+| P_fiz = | | | | | |
+| P_mant = | | | | | |
+
+**Tablo 2.3. Süre (s), girdi: G3-uzun, derleyici: GCC 13.3 (yerel)**
+
+| p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
+|---|---|---|---|---|---|
+| 1 | 9.942 | | | 6.435 | |
+| 2 | | | | 4.833 | |
+| 4 | | | | 2.837 | |
+| 8 | | | | 1.835 | |
+| 16 | | | | 1.482 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
+Z2 sütunlarında `p = 8` için yerel ön sonuçlar verilmiştir.
+
 | Girdi | Dış dyn.: S | Dış dyn.: E | İç: S | İç: E | Son strateji: S | Son strateji: E |
 |---|---|---|---|---|---|---|
-| G1-ffi | | | | | | |
-| G2-karisik | | | | | | |
-| G3-uzun | | | | | | |
+| G1-ffi | | | 4.895 | 0.612 | | |
+| G2-karisik | | | 4.651 | 0.581 | | |
+| G3-uzun | | | 5.418 | 0.677 | | |
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -90,10 +95,12 @@ Denediğimiz dört ayar arasında en düşük medyan süreyi `dynamic,32` verdi.
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | | |
-| 4 | | | |
-| 8 | | | |
+| 2 | | -0.0278 | |
+| 4 | | 0.0471 | |
+| 8 | | 0.0681 | |
 | P_fiz | | | |
+
+G3’te iki thread ile hesaplanan negatif Karp–Flatt değeri, yerel sürelerden elde edilen hızlanmanın 2’yi biraz aşmasından kaynaklandı. Ölçüm koşulları aynı olmadığı için bu değer gerçek seri işlem payı olarak yorumlanmadı.
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
@@ -103,11 +110,11 @@ Denediğimiz dört ayar arasında en düşük medyan süreyi `dynamic,32` verdi.
 | Dış, `dynamic,1` | | | |
 | Dış, `guided` | | | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
-| İç, chunk = ____ | | | |
+| İç, chunk = 32 (yerel ön seçim) | | | 1.837 (yerel medyan, p = 8) |
 | İç içe / task + taskloop (Z4) | | | |
 | + `simd` (İ1) | | | |
 
-[Tabloların yorumu: hızlanmanın nerede doygunluğa ulaştığı, Karp–Flatt e değerinin p ile nasıl değiştiği ve bunun nedeni.]
+G3’te 8 thread ile chunk boyları 1, 8, 32 ve 128 için medyan süreler sırasıyla 1.945, 1.944, 1.837 ve 2.042 saniye oldu. Dört ayar da seri referansla uyumlu sonuç verdi. En düşük medyan süreyi veren `dynamic,32`, yerel ön seçim olarak belirlendi.
 
 ## 5. Doğruluk ve geri bulma
 
