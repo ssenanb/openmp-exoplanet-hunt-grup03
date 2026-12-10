@@ -28,24 +28,22 @@
 | Sunucu / işlemci modeli | Z2 yerel deneyleri: Lenovo dizüstü |
 | Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | Z2 yerel: 8 / 16 / 1 |
 | Çekirdek türleri (ör. P/E) ve frekans | |
-| Derleyiciler ve sürümleri | Z2 yerel: GCC 13.3 ve Clang 18.1 |
+| Derleyiciler ve sürümleri | GCC 13.3 |
 | Derleme bayrakları | Z2 yerel: `-O3 -march=native -fopenmp -Wall -Wextra` |
 | `OMP_PLACES` / `OMP_PROC_BIND` | Z2 yerel paralel ölçümler: `cores` / `close` |
-| Tekrar sayısı / raporlanan istatistik | Z2 yerel seri, periyot taraması ve chunk deneyi: 1 ısınma ve 5 ölçümün medyanı. |
+| Tekrar sayısı / raporlanan istatistik | 1 ısınma ve 5 ölçümün medyanı. |
 
 ## 4. Süre ve hızlanma
-
-Tablo 2’deki seri ve Z2 medyanları Lenovo dizüstünde alındı. Z2 periyot taramasında `dynamic,1` kullanıldı. Seri ve paralel koşularda `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Tablolar 3 ve 5’te hızlanmalar her girdide aynı derleyicinin seri medyanına göre, yuvarlanmamış sürelerle hesaplandı. Clang ile G2’nin 4, 8 ve 16 thread koşuları, çakışan yerel çalıştırmalar nedeniyle tekrarlanarak ölçüldü.
 
 **Tablo 2.1. Süre (s), girdi: G1-ffi**
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | GCC: 9.524<br>Clang: 7.970 | | | GCC: 9.763<br>Clang: 10.568 | |
-| 2 | | | | GCC: 5.326<br>Clang: 5.387 | |
-| 4 | | | | GCC: 3.992<br>Clang: 3.802 | |
-| 8 | | | | GCC: 2.595<br>Clang: 2.529 | |
-| 16 | | | | GCC: 2.230<br>Clang: 2.152 | |
+| 1 | 9.524 | | | 9.763 | |
+| 2 | | | | 5.326 | |
+| 4 | | | | 3.992 | |
+| 8 | | | | 2.595 | |
+| 16 | | | | 2.230 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
@@ -53,11 +51,11 @@ Tablo 2’deki seri ve Z2 medyanları Lenovo dizüstünde alındı. Z2 periyot t
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | GCC: 15.523<br>Clang: 14.109 | | | GCC: 18.457<br>Clang: 20.201 | |
-| 2 | | | | GCC: 9.024<br>Clang: 8.023 | |
-| 4 | | | | GCC: 5.873<br>Clang: 6.065 | |
-| 8 | | | | GCC: 4.091<br>Clang: 4.345 | |
-| 16 | | | | GCC: 3.343<br>Clang: 3.523 | |
+| 1 | 15.523 | | | 18.457 | |
+| 2 | | | | 9.024 | |
+| 4 | | | | 5.873 | |
+| 8 | | | | 4.091 | |
+| 16 | | | | 3.343 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
@@ -65,23 +63,25 @@ Tablo 2’deki seri ve Z2 medyanları Lenovo dizüstünde alındı. Z2 periyot t
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | GCC: 9.002<br>Clang: 6.720 | | | GCC: 9.921<br>Clang: 15.009 | |
-| 2 | | | | GCC: 5.532<br>Clang: 5.860 | |
-| 4 | | | | GCC: 2.934<br>Clang: 3.248 | |
-| 8 | | | | GCC: 2.027<br>Clang: 2.243 | |
-| 16 | | | | GCC: 1.585<br>Clang: 1.969 | |
+| 1 | 9.002 | | | 9.921 | |
+| 2 | | | | 5.532 | |
+| 4 | | | | 2.934 | |
+| 8 | | | | 2.027 | |
+| 16 | | | | 1.585 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
-**Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
+Tablo 2.1–2.3’teki seri ve iç paralellik süreleri, Lenovo dizüstünde GCC 13.3 ile alınan yerel medyanlardır. İç paralellikte `dynamic,1` kullanıldı.
 
-Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için yerel sonuçlar verilmiştir.
+**Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
 | Girdi | Dış dyn.: S | Dış dyn.: E | İç: S | İç: E | Son strateji: S | Son strateji: E |
 |---|---|---|---|---|---|---|
-| G1-ffi | | | GCC: 3.671<br>Clang: 3.151 | GCC: 0.459<br>Clang: 0.394 | | |
-| G2-karisik | | | GCC: 3.795<br>Clang: 3.248 | GCC: 0.474<br>Clang: 0.406 | | |
-| G3-uzun | | | GCC: 4.440<br>Clang: 2.996 | GCC: 0.555<br>Clang: 0.375 | | |
+| G1-ffi | | | 3.671 | 0.459 | | |
+| G2-karisik | | | 3.795 | 0.474 | | |
+| G3-uzun | | | 4.440 | 0.555 | | |
+
+İç paralellik için hızlanma ve verim, yerel seri medyanlar ve 8 thread ile ölçülen sürelerden hesaplandı.
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -95,10 +95,10 @@ Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için y
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | GCC: 0.2290<br>Clang: 0.7438 | |
-| 4 | | GCC: 0.1012<br>Clang: 0.3110 | |
-| 8 | | GCC: 0.1145<br>Clang: 0.2385 | |
-| P_fiz | | GCC: 0.1145 (yerel, p = 8)<br>Clang: 0.2385 (yerel, p = 8) | |
+| 2 | | 0.2290 | |
+| 4 | | 0.1012 | |
+| 8 | | 0.1145 | |
+| P_fiz | | 0.1145 | |
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
