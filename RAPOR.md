@@ -44,8 +44,8 @@
 | 4 | | | | 3.992 | |
 | 8 | | | | 2.595 | |
 | 16 | | | | 2.230 | |
-| P_fiz = | | | | | |
-| P_mant = | | | | | |
+| P_fiz = 8 | | | | 2.595 | |
+| P_mant = 16 | | | | 2.230 | |
 
 **Tablo 2.2. Süre (s), girdi: G2-karisik**
 
@@ -56,8 +56,8 @@
 | 4 | | | | 5.873 | |
 | 8 | | | | 4.091 | |
 | 16 | | | | 3.343 | |
-| P_fiz = | | | | | |
-| P_mant = | | | | | |
+| P_fiz = 8 | | | | 4.091 | |
+| P_mant = 16 | | | | 3.343 | |
 
 **Tablo 2.3. Süre (s), girdi: G3-uzun**
 
@@ -68,10 +68,10 @@
 | 4 | | | | 2.934 | |
 | 8 | | | | 2.027 | |
 | 16 | | | | 1.585 | |
-| P_fiz = | | | | | |
-| P_mant = | | | | | |
+| P_fiz = 8 | | | | 2.027 | |
+| P_mant = 16 | | | | 1.585 | |
 
-Tablo 2.1–2.3’teki seri ve iç paralellik süreleri, Lenovo dizüstünde GCC 13.3 ile alınan yerel medyanlardır. İç paralellikte `dynamic,1` kullanıldı.
+Tablo 2.1–2.3’teki seri ve iç paralellik süreleri, Lenovo dizüstünde GCC 13.3 ile alınan yerel medyanlardır. İç paralellikte `dynamic,1` kullanıldı. Bu dizüstünde `P_fiz = 8` ve `P_mant = 16` olduğundan bu satırlarda sırasıyla 8 ve 16 thread ölçümleri gösterildi.
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
