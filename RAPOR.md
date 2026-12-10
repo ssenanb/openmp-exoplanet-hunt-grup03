@@ -108,11 +108,11 @@ Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için y
 | Dış, `dynamic,1` | | | |
 | Dış, `guided` | | | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
-| İç, chunk = 1 (GCC) / 128 (Clang) | GCC: 2.595<br>Clang: 2.225 | GCC: 4.091<br>Clang: 4.430 | GCC: 2.027<br>Clang: 2.105 |
+| İç, chunk = 1 | 2.595 | 4.091 | 2.027 |
 | İç içe / task + taskloop (Z4) | | | |
 | + `simd` (İ1) | | | |
 
-G3’te 8 thread ile yapılan yerel chunk deneyinde 1, 8, 32 ve 128 için medyan süreler sırasıyla GCC’de 1.697, 1.778, 1.749 ve 1.814 saniye, Clang’da 2.379, 2.380, 2.351, 2.134 saniye oldu. Her iki derleyicide de dört ayar seri referansla uyumlu sonuç verdi. En düşük medyana göre GCC için `dynamic,1`, Clang için `dynamic,128` seçildi. Tablo 6, her derleyicide seçilen ayarla üç girdi için alınan `p = 8` medyanlarını gösterir.
+G3’te 8 thread ile yapılan yerel GCC chunk deneyinde en düşük medyanı `dynamic,1` verdi (1.697 saniye). Tablodaki üç süre, aynı ayarla 8 thread kullanılarak yapılan ayrı yerel GCC ölçümlerinin medyanlarıdır.
 
 ## 5. Doğruluk ve geri bulma
 
