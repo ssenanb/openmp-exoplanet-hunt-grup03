@@ -26,62 +26,62 @@
 | Alan | Değer |
 |---|---|
 | Sunucu / işlemci modeli | Z2 yerel deneyleri: Lenovo dizüstü |
-| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | |
+| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | Z2 yerel: 8 / 16 / 1 |
 | Çekirdek türleri (ör. P/E) ve frekans | |
-| Derleyiciler ve sürümleri | Z2 yerel: GCC 13.3 |
+| Derleyiciler ve sürümleri | Z2 yerel: GCC 13.3 ve Clang 18.1 |
 | Derleme bayrakları | Z2 yerel: `-O3 -march=native -fopenmp -Wall -Wextra` |
 | `OMP_PLACES` / `OMP_PROC_BIND` | Z2 yerel paralel ölçümler: `cores` / `close` |
-| Tekrar sayısı / raporlanan istatistik | Tablo 2: tek çalıştırma. Chunk deneyi: 1 ısınma ve 5 ölçümün medyanı. |
+| Tekrar sayısı / raporlanan istatistik | Z2 yerel seri, periyot taraması ve chunk deneyi: 1 ısınma ve 5 ölçümün medyanı. |
 
 ## 4. Süre ve hızlanma
 
-Tablo 2’deki Z2 süreleri, dizüstünde `dynamic,8` ile yapılan tek çalıştırmalardan alındı. Tablolar 3 ve 5’teki Z2 değerleri de bu yerel sürelerden hesaplandı. Seri ve paralel çalıştırmalarda işlemciye bağlama ayarları aynı değildi. Bu nedenle bu değerler ön sonuç olarak kaydedildi.
+Tablo 2’deki Z2 medyanları Lenovo dizüstünde `dynamic,1` ile yapılan yerel ölçümlerden alındı. Seri ve paralel koşularda `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Tablolar 3 ve 5’te hızlanmalar her girdide aynı derleyicinin seri medyanına göre, yuvarlanmamış sürelerle hesaplandı. Clang için G2’nin paralel ölçümleri ile G3’ün seri ve paralel ölçümleri bulunmadığından ilgili değerler verilmedi.
 
-**Tablo 2.1. Süre (s), girdi: G1-ffi, derleyici: GCC 13.3 (yerel)**
+**Tablo 2.1. Süre (s), girdi: G1-ffi**
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 9.672 | | | | |
-| 2 | | | | | |
-| 4 | | | | | |
-| 8 | | | | 1.976 | |
-| 16 | | | | | |
+| 1 | GCC: 9.524<br>Clang: 7.970 | | | GCC: 9.763<br>Clang: 10.568 | |
+| 2 | | | | GCC: 5.326<br>Clang: 5.387 | |
+| 4 | | | | GCC: 3.992<br>Clang: 3.802 | |
+| 8 | | | | GCC: 2.595<br>Clang: 2.529 | |
+| 16 | | | | GCC: 2.230<br>Clang: 2.152 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
-**Tablo 2.2. Süre (s), girdi: G2-karisik, derleyici: GCC 13.3 (yerel)**
+**Tablo 2.2. Süre (s), girdi: G2-karisik**
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 17.599 | | | | |
-| 2 | | | | | |
-| 4 | | | | | |
-| 8 | | | | 3.784 | |
-| 16 | | | | | |
+| 1 | GCC: 15.523<br>Clang: 14.109 | | | GCC: 18.457 | |
+| 2 | | | | GCC: 9.024 | |
+| 4 | | | | GCC: 5.873 | |
+| 8 | | | | GCC: 4.091 | |
+| 16 | | | | GCC: 3.343 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
-**Tablo 2.3. Süre (s), girdi: G3-uzun, derleyici: GCC 13.3 (yerel)**
+**Tablo 2.3. Süre (s), girdi: G3-uzun**
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 9.942 | | | 6.435 | |
-| 2 | | | | 4.833 | |
-| 4 | | | | 2.837 | |
-| 8 | | | | 1.835 | |
-| 16 | | | | 1.482 | |
+| 1 | GCC: 9.002 | | | GCC: 9.921 | |
+| 2 | | | | GCC: 5.532 | |
+| 4 | | | | GCC: 2.934 | |
+| 8 | | | | GCC: 2.027 | |
+| 16 | | | | GCC: 1.585 | |
 | P_fiz = | | | | | |
 | P_mant = | | | | | |
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
-Z2 sütunlarında `p = 8` için yerel ön sonuçlar verilmiştir.
+Z2 sütunlarında dizüstünün fiziksel çekirdek sayısı olan `p = 8` için yerel sonuçlar verilmiştir.
 
 | Girdi | Dış dyn.: S | Dış dyn.: E | İç: S | İç: E | Son strateji: S | Son strateji: E |
 |---|---|---|---|---|---|---|
-| G1-ffi | | | 4.895 | 0.612 | | |
-| G2-karisik | | | 4.651 | 0.581 | | |
-| G3-uzun | | | 5.418 | 0.677 | | |
+| G1-ffi | | | GCC: 3.671<br>Clang: 3.151 | GCC: 0.459<br>Clang: 0.394 | | |
+| G2-karisik | | | GCC: 3.795 | GCC: 0.474 | | |
+| G3-uzun | | | GCC: 4.440 | GCC: 0.555 | | |
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -95,12 +95,10 @@ Z2 sütunlarında `p = 8` için yerel ön sonuçlar verilmiştir.
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | -0.0278 | |
-| 4 | | 0.0471 | |
-| 8 | | 0.0681 | |
-| P_fiz | | | |
-
-G3’te iki thread ile hesaplanan negatif Karp–Flatt değeri, yerel sürelerden elde edilen hızlanmanın 2’yi biraz aşmasından kaynaklandı. Ölçüm koşulları aynı olmadığı için bu değer gerçek seri işlem payı olarak yorumlanmadı.
+| 2 | | GCC: 0.2290 | |
+| 4 | | GCC: 0.1012 | |
+| 8 | | GCC: 0.1145 | |
+| P_fiz | | GCC: 0.1145 (yerel, p = 8) | |
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
@@ -110,15 +108,15 @@ G3’te iki thread ile hesaplanan negatif Karp–Flatt değeri, yerel sürelerde
 | Dış, `dynamic,1` | | | |
 | Dış, `guided` | | | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
-| İç, chunk = 32 (yerel ön seçim) | | | 1.837 (yerel medyan, p = 8) |
+| İç, chunk = 1 (yerel seçim) | GCC: 2.595<br>Clang: 2.529 | GCC: 4.091 | GCC: 2.027 |
 | İç içe / task + taskloop (Z4) | | | |
 | + `simd` (İ1) | | | |
 
-G3’te 8 thread ile chunk boyları 1, 8, 32 ve 128 için medyan süreler sırasıyla 1.945, 1.944, 1.837 ve 2.042 saniye oldu. Dört ayar da seri referansla uyumlu sonuç verdi. En düşük medyan süreyi veren `dynamic,32`, yerel ön seçim olarak belirlendi.
+G3’te GCC ve 8 thread ile yapılan yerel chunk deneyinde 1, 8, 32 ve 128 için medyan süreler sırasıyla 1.697, 1.778, 1.749 ve 1.814 saniye oldu. Dört ayar da seri referansla uyumlu sonuç verdi. En düşük medyanı veren `dynamic,1` seçildi. Tablo 6’daki süreler bu ayarla daha sonra yapılan Tablo 2’deki `p = 8` ölçümlerinden alındı. Clang ile ayrı bir chunk taraması kaydedilmedi.
 
 ## 5. Doğruluk ve geri bulma
 
-**Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti.
+**Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti. Tablolara alınan `dynamic,1` ölçümlerinin tümünde `dogru=1` ve süre pozitiftir.
 
 **Tablo 7. Geri bulma (D-dogrulama, SDE ≥ 7)**
 
