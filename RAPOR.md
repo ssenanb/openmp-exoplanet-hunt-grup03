@@ -35,9 +35,11 @@
 
 ## 4. Süre ve hızlanma
 
+
 **Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları ölçümler tamamlandığında doldurulacaktır.
 
 **Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
+
 
 **Tablo 2.1. Süre (s): T_seri = 6.139, girdi: G1-ffi.lcb , derleyici: gcc-13.3** (G1)
 
@@ -64,6 +66,11 @@
 | P_mant = 20| | 12.277 | 6.317 | | |
 
 **Tablo 2.3. Süre (s), girdi: ______ , derleyici: ______** (G3)
+
+**Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları ölçümler tamamlandığında doldurulacaktır.
+
+**Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
+
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
