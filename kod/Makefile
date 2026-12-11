@@ -13,6 +13,9 @@ bls_seri: bls_seri.c $(BENCH)/bench.h
 bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
+bls_paralel_z4_task: bls_paralel_z4_task.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+
 ../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
 	mkdir -p ../.cache/z3
 	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
@@ -47,9 +50,9 @@ dogrula: bls_seri kucuk.lcb
 	$(PY) degerlendir.py --aday kucuk_seri.csv --gercek kucuk_gercek.csv
 
 clean:
-	rm -f bls_seri bls_paralel_z3 ../.cache/z3/test_indirgeme_gcc *.o
+	rm -f bls_seri bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc *.o
 
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv
 
-.PHONY: all bls_paralel_z3 test_z3 veri ref dogrula clean temizle
+.PHONY: all bls_paralel_z3 bls_paralel_z4_task test_z3 veri ref dogrula clean temizle

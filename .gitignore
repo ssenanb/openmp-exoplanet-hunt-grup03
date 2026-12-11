@@ -7,6 +7,7 @@
 kod/bls_seri
 kod/bls_paralel
 kod/bls_paralel_z3
+kod/bls_paralel_z4_task
 /.cache/
 mast_onbellek/
 __pycache__/
