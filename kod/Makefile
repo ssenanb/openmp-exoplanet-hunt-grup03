@@ -20,6 +20,9 @@ bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 test_z3: ../.cache/z3/test_indirgeme_gcc
 	OMP_PROC_BIND=close OMP_PLACES=cores $<
 
+bls_paralel: bls_paralel.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
 veri: kucuk.lcb G1-ffi.lcb G2-karisik.lcb G3-uzun.lcb D-dogrulama.lcb
