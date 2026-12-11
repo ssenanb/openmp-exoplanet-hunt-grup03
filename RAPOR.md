@@ -25,13 +25,22 @@
 
 | Alan | Değer |
 |---|---|
-| Sunucu / işlemci modeli | Z2 yerel deneyleri: Lenovo dizüstü |
-| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | Z2 yerel: 8 / 16 / 1 |
-| Çekirdek türleri (ör. P/E) ve frekans | |
-| Derleyiciler ve sürümleri | GCC 13.3 |
-| Derleme bayrakları | Z2 yerel: `-O3 -march=native -fopenmp -Wall -Wextra` |
-| `OMP_PLACES` / `OMP_PROC_BIND` | Z2 yerel paralel ölçümler: `cores` / `close` |
-| Tekrar sayısı / raporlanan istatistik | 1 ısınma ve 5 ölçümün medyanı. |
+| Sunucu / işlemci modeli | Yerel Lenovo IdeaPad 1 15ALC7 (82R4); AMD Ryzen 7 5700U with Radeon Graphics |
+| İşletim sistemi / çekirdek / mimari | Linux Mint 22.2 (Zara); Linux `7.0.0-44-generic`; `x86_64` |
+| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | 8 / 16 / 1; tek soket, çekirdek başına 2 thread (SMT) |
+| Çekirdek türleri (ör. P/E) ve frekans | Aynı tür 8 çekirdek, P/E ayrımı yok; dinamik frekans. Sistemin bildirdiği aralık yaklaşık 0.412–4.374 GHz; boost açık. |
+| Bellek | İşletim sisteminin gördüğü toplam RAM: yaklaşık 5.6 GiB |
+| Önbellek | Toplam L1d: 256 KiB; L1i: 256 KiB; L2: 4 MiB; L3: 8 MiB |
+| Derleyiciler ve sürümleri | GCC 13.3.0 ve Clang 18.1.3; ana süre ve hızlanma tabloları GCC sonuçlarıdır. |
+| OpenMP çalışma zamanı | GCC: `libgomp` (`libgomp1` 14.2.0); Clang için kurulu çalışma zamanı: `libomp` 18.1.3 |
+| Derleme bayrakları | `-O3 -march=native -fopenmp -Wall -Wextra` |
+| Thread sayıları | Seri referans: 1; Z2 iç paralellik: 1, 2, 4, 8, 16 (`P_fiz = 8`, `P_mant = 16`) |
+| `OMP_PLACES` / `OMP_PROC_BIND` | `cores` / `close` |
+| İş dağıtımı | `schedule(runtime)`; ana GCC tablolarında `OMP_SCHEDULE=dynamic,1`. G3'te 8 thread ile chunk = 1, 8, 32, 128 karşılaştırıldı. |
+| Tekrar sayısı / raporlanan istatistik | Her `--olc` çağrısında 1 ısınma + 5 ölçüm; ısınma dışarıda bırakılarak 5 sürenin medyanı raporlandı. |
+| Ölçülen bölge | Yalnızca hesaplama: detrend + BLS + aday özellikleri. Girdi okuma, çıktı yazma ve seri referansla doğruluk kontrolü süreye dahil değildir. |
+
+Donanım ve yazılım envanteri rapor güncellenirken `lscpu`, `/etc/os-release`, `uname`, `free`, derleyici sürüm çıktıları ve sistem dosyalarından doğrulandı. Frekans aralığı sistemin bildirdiği sınırları gösterir; ölçüm boyunca sabit frekans kullanıldığı anlamına gelmez. Ölçüm kayıtları GCC 13.3 ve Clang 18.1 derleyici ailelerini ve `cores` / `close` bağlama ayarlarını doğrulamaktadır.
 
 ## 4. Süre ve hızlanma
 
