@@ -1,0 +1,192 @@
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 1
+süre: 2.951 s  (2.03 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 1
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 2.774 s  (2.16 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_p2.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 2
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 1.660 s  (3.61 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 4
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 1.465 s  (4.10 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 8
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 1.373 s  (4.37 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_p12.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/kucuk_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 12
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 0.472 s  (12.72 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 1
+süre: 9.107 s  (7.03 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 1
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 8.835 s  (7.24 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_p2.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 2
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 4.907 s  (13.04 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 4
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 2.811 s  (22.77 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 8
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 1.724 s  (37.12 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_p12.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 12
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 1.381 s  (46.36 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 1
+süre: 12.967 s  (0.62 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 1
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 12.737 s  (0.63 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_p2.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 2
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 8.410 s  (0.95 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 4
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 7.077 s  (1.13 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 8
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 7.297 s  (1.10 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_p12.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 12
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 2.336 s  (3.43 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 1
+süre: 6.371 s  (0.16 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 1
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 6.325 s  (0.16 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_p2.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 2
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 6.435 s  (0.16 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 4
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 2.255 s  (0.44 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 8
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 1.472 s  (0.68 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_p12.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/G3-uzun_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 12
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 1.262 s  (0.79 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb: 1 yıldız, 15779 nokta, p = 1
+süre: 0.627 s  (1.59 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb: 1 yıldız, 15779 nokta, p = 1
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 0.647 s  (1.54 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_p2.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb: 1 yıldız, 15779 nokta, p = 2
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 0.405 s  (2.47 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb: 1 yıldız, 15779 nokta, p = 4
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 0.271 s  (3.69 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb: 1 yıldız, 15779 nokta, p = 8
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 0.244 s  (4.10 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_p12.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/TIC757030_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/.cache/akis-tic757030/cikti/tek_yildiz.lcb: 1 yıldız, 15779 nokta, p = 12
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 0.218 s  (4.59 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/D-dogrulama.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/D-dogrulama_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/D-dogrulama.lcb: 240 yıldız, 3244921 nokta, p = 1
+süre: 220.760 s  (1.09 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/D-dogrulama.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/D-dogrulama_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/D-dogrulama_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/D-dogrulama.lcb: 240 yıldız, 3244921 nokta, p = 1
+referansla karşılaştırma: 240/240 yıldız uyumlu
+süre: 219.587 s  (1.09 yıldız/s)
+exit=0
+
+$ /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/D-dogrulama.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/D-dogrulama_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/matrisi/D-dogrulama_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/D-dogrulama.lcb: 240 yıldız, 3244921 nokta, p = 4
+referansla karşılaştırma: 240/240 yıldız uyumlu
+süre: 71.527 s  (3.36 yıldız/s)
+exit=0
+
