@@ -38,22 +38,41 @@ def rows_match(reference, candidate):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--d", action="store_true",
+                        help="240 yıldızlı D doğrulama kümesini de çalıştır (uzun sürer)")
     parser.add_argument("--d-tam", action="store_true",
-                        help="D doğrulama kümesini 1,2,4,8,12 thread ile de çalıştır")
+                        help="D kümesini 1,2,4,8,12 thread ile çalıştır")
+    parser.add_argument("--real", type=Path, metavar="LCB",
+                        help="yerel gerçek veri paketini de ekle; dosya yolu isteğe bağlıdır")
+    parser.add_argument("--threads", nargs="+", type=int,
+                        help="kullanılacak thread sayıları; varsayılan donanıma göre seçilir")
+    parser.add_argument("--rapor", type=Path,
+                        help="CSV rapor yolu; varsayılan .cache/z4-task/dogruluk_matrisi.csv")
     args = parser.parse_args()
-    sibling = ROOT.parent / "openmp-exoplanet-hunt-grup03"
+    ncpu = os.cpu_count() or 1
+    threads = sorted(set(args.threads or [1, min(2, ncpu), min(4, ncpu), min(8, ncpu)]))
+    threads = [p for p in threads if p > 0]
+    data_dir = ROOT / "veri/sentetik"
+    if not all((data_dir / f).is_file() for f in ("kucuk.lcb", "G1-ffi.lcb", "G2-karisik.lcb", "G3-uzun.lcb")):
+        subprocess.run(["make", "-C", str(ROOT / "kod"), "veri_z4_hizli"], check=True)
+    # Eski Makefile düzeninde make veri dosyaları kod/ altında üretilebilir.
+    if not (data_dir / "kucuk.lcb").is_file():
+        data_dir = ROOT / "kod"
     datasets = {
-        "kucuk": (sibling / "veri/sentetik/kucuk.lcb", [1, 2, 4, 8, 12]),
-        "G1-ffi": (sibling / "veri/sentetik/G1-ffi.lcb", [1, 2, 4, 8, 12]),
-        "G2-karisik": (sibling / "veri/sentetik/G2-karisik.lcb", [1, 2, 4, 8, 12]),
-        "G3-uzun": (sibling / "veri/sentetik/G3-uzun.lcb", [1, 2, 4, 8, 12]),
-        "TIC757030": (sibling / ".cache/akis-tic757030/cikti/tek_yildiz.lcb", [1, 2, 4, 8, 12]),
-        "D-dogrulama": (sibling / "veri/sentetik/D-dogrulama.lcb",
-                        [1, 2, 4, 8, 12] if args.d_tam else [1, 4]),
+        "kucuk": (data_dir / "kucuk.lcb", threads),
+        "G1-ffi": (data_dir / "G1-ffi.lcb", threads),
+        "G2-karisik": (data_dir / "G2-karisik.lcb", threads),
+        "G3-uzun": (data_dir / "G3-uzun.lcb", threads),
     }
+    if args.d or args.d_tam:
+        datasets["D-dogrulama"] = (data_dir / "D-dogrulama.lcb",
+                                    [1, 2, 4, 8, 12] if args.d_tam else [1, 4])
+    if args.real:
+        real_path = args.real.resolve()
+        datasets[real_path.stem] = (real_path, threads)
     outdir = ROOT / ".cache/z4-task/matrisi"
     outdir.mkdir(parents=True, exist_ok=True)
-    report = ROOT / "sonuc/z4-task/dogruluk_matrisi.csv"
+    report = (args.rapor or (ROOT / ".cache/z4-task/dogruluk_matrisi.csv")).resolve()
     report.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, OMP_DYNAMIC="FALSE", OMP_PLACES="cores", OMP_PROC_BIND="close")
     serial = ROOT / "kod/bls_seri"
@@ -61,7 +80,7 @@ def main():
     subprocess.run(["make", "-C", str(ROOT / "kod"), "bls_seri", "bls_paralel_z4_task"],
                    check=True)
     results = []
-    with (ROOT / "sonuc/z4-task/dogruluk_matrisi.log").open("w", encoding="utf-8") as log:
+    with report.with_suffix(".log").open("w", encoding="utf-8") as log:
         for name, (data, threads) in datasets.items():
             if not data.is_file():
                 log.write(f"ATLANDI {name}: {data} yok\n")

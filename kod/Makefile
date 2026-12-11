@@ -30,9 +30,17 @@ test_z3: ../.cache/z3/test_indirgeme_gcc
 test_z4_task: ../.cache/z4-task/test_indirgeme
 	OMP_DYNAMIC=FALSE OMP_PROC_BIND=close OMP_PLACES=cores $<
 
+test_z4_matrix: veri_z4_hizli bls_seri bls_paralel_z4_task
+	$(PY) ../test/z4_dogruluk_matrisi.py
+
+test_z4_matrix_d: veri bls_seri bls_paralel_z4_task
+	$(PY) ../test/z4_dogruluk_matrisi.py --d
+
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
 veri: kucuk.lcb G1-ffi.lcb G2-karisik.lcb G3-uzun.lcb D-dogrulama.lcb
+
+veri_z4_hizli: kucuk.lcb G1-ffi.lcb G2-karisik.lcb G3-uzun.lcb
 
 kucuk.lcb:          # geliştirme için, birkaç saniye
 	$(PY) sentetik_uret.py --yildiz 6 --tohum 7 --kadans 10 -o $@ --gercek kucuk_gercek.csv
@@ -62,4 +70,4 @@ clean:
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv
 
-.PHONY: all bls_paralel_z3 bls_paralel_z4_task test_z3 test_z4_task veri ref dogrula clean temizle
+.PHONY: all bls_paralel_z3 bls_paralel_z4_task test_z3 test_z4_task test_z4_matrix test_z4_matrix_d veri veri_z4_hizli ref dogrula clean temizle

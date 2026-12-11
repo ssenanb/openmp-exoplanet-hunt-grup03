@@ -48,3 +48,25 @@ python3 test/z4_blok_olc.py --girdi GIRDI --ref REFERANS --thread 4 --sonuc sonu
 | D-dogrulama | 2 | 240/240 yıldız, 1 ve 4 thread’de uyumlu |
 
 Toplam sonuç [CSV](dogruluk_matrisi.csv), komut ve program çıktıları [log](dogruluk_matrisi.log) dosyasındadır. D kümesinde seri referans 220,760 s, Z4 task sürümü p=1’de 219,587 s ve p=4’te 71,527 s ölçülmüştür; bunlar aynı makinedeki tek koşu süreleridir ve resmî hızlanma tablosu yerine geçmez.
+
+## Başka bilgisayarda çalıştırma
+
+Depo kökünde GCC ve OpenMP kuruluyken hızlı taşınabilir doğrulama:
+
+```bash
+make -C kod test_z4_matrix
+```
+
+Bu hedef sentetik `kucuk`, G1, G2 ve G3 paketlerini yerelde üretir; veri ve çıktı dosyaları `.gitignore` kapsamındadır. Thread sayıları bilgisayarın işlemci sayısına göre 1, 2, 4 ve en fazla 8 olarak seçilir. D kümesi uzun sürdüğü için ayrıca çalıştırılır:
+
+```bash
+make -C kod test_z4_matrix_d
+```
+
+Gerçek bir `.lcb` paketini de eklemek için:
+
+```bash
+python3 test/z4_dogruluk_matrisi.py --real /path/to/star.lcb --threads 1 2 4 8
+```
+
+Varsayılan raporlar `.cache/z4-task/dogruluk_matrisi.csv` ve aynı adlı `.log` dosyasına yazılır; böylece test çalıştırmak kaynak dosyalarını değiştirmez.
