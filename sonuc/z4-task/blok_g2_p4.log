@@ -1,0 +1,18 @@
+["gcc", "-O3", "-march=native", "-fopenmp", "-Wall", "-Wextra", "-DZ4_BLOK_BOYU=64", "-DYONTEM_ADI=\"z4_task_b64\"", "-I/projects/openmp-exoplanet-hunt-z4-task/ortak", "/projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task.c", "-o", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/bls_task_b64", "-lm"]
+["/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/bls_task_b64", "-i", "/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb", "-o", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/aday_b64.csv", "--ref", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv", "--olc"]
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 4
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 7.195 s  (1.11 yıldız/s)
+kolektif_otegezegen,z4_task_b64,G2-karisik.lcb,4,gcc-11.4,cores,close,7.195035,yildiz/s,1.11188,1,ubuntu-virtual-machine,2026-12-11T23:12:36
+["gcc", "-O3", "-march=native", "-fopenmp", "-Wall", "-Wextra", "-DZ4_BLOK_BOYU=32", "-DYONTEM_ADI=\"z4_task_b32\"", "-I/projects/openmp-exoplanet-hunt-z4-task/ortak", "/projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task.c", "-o", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/bls_task_b32", "-lm"]
+["/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/bls_task_b32", "-i", "/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb", "-o", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/aday_b32.csv", "--ref", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv", "--olc"]
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 4
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 6.873 s  (1.16 yıldız/s)
+kolektif_otegezegen,z4_task_b32,G2-karisik.lcb,4,gcc-11.4,cores,close,6.872989,yildiz/s,1.16398,1,ubuntu-virtual-machine,2026-12-11T23:13:20
+["gcc", "-O3", "-march=native", "-fopenmp", "-Wall", "-Wextra", "-DZ4_BLOK_BOYU=256", "-DYONTEM_ADI=\"z4_task_b256\"", "-I/projects/openmp-exoplanet-hunt-z4-task/ortak", "/projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task.c", "-o", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/bls_task_b256", "-lm"]
+["/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/bls_task_b256", "-i", "/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb", "-o", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/blok/aday_b256.csv", "--ref", "/projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv", "--olc"]
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 4
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 6.958 s  (1.15 yıldız/s)
+kolektif_otegezegen,z4_task_b256,G2-karisik.lcb,4,gcc-11.4,cores,close,6.957967,yildiz/s,1.14976,1,ubuntu-virtual-machine,2026-12-11T23:14:02

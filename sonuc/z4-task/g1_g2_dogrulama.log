@@ -1,0 +1,52 @@
+G1/G2 uçtan uca doğrulama. Süreler tek koşudur; resmî performans ölçümü değildir.
+SHA-256 bls_seri.c: 91c788a02655a4ab6d32e5b9e3413508083a6184d931be6170403db8209bdf50
+SHA-256 bls_paralel_z4_task.c: 5d21c3edd340be0b7a89d43101545b4db36850afcb9cd200dc61857de88f7d73
+SHA-256 G1-ffi.lcb: c4ef178f7dac547265040964d288dfd8559468515d76cf6e2d628af2b44dcce5
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=1 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 1
+süre: 8.897 s  (7.19 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=1 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_task_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 1
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 8.588 s  (7.45 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=4 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_task_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 4
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 2.764 s  (23.16 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=8 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_task_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G1-ffi_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 8
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 1.588 s  (40.31 yıldız/s)
+SHA-256 G2-karisik.lcb: adb809e03796a5718702328840d07f51fad6d98c1d5be3c93ab92055f3624659
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=1 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 1
+süre: 12.433 s  (0.64 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=1 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_task_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 1
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 12.213 s  (0.66 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=4 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_task_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 4
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 6.914 s  (1.16 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=8 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_task_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G2-karisik_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 8
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 7.107 s  (1.13 yıldız/s)
+
+SONUC: G1 ve G2, 1/4/8 thread için seri referans kontrolü geçti.
+
+G1-ffi, p=1: 64/64 yıldız; CSV alanları yazılan hassasiyette birebir eşit.
+G1-ffi, p=4: 64/64 yıldız; CSV alanları yazılan hassasiyette birebir eşit.
+G1-ffi, p=8: 64/64 yıldız; CSV alanları yazılan hassasiyette birebir eşit.
+G2-karisik, p=1: 8/8 yıldız; CSV alanları yazılan hassasiyette birebir eşit.
+G2-karisik, p=4: 8/8 yıldız; CSV alanları yazılan hassasiyette birebir eşit.
+G2-karisik, p=8: 8/8 yıldız; CSV alanları yazılan hassasiyette birebir eşit.

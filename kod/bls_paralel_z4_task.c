@@ -30,6 +30,14 @@
 #define YONTEM_ADI "z4_task"
 #endif
 
+/* Blok boyutu deneyde -DZ4_BLOK_BOYU=N ile değiştirilebilir. */
+#ifndef Z4_BLOK_BOYU
+#define Z4_BLOK_BOYU 64
+#endif
+#if Z4_BLOK_BOYU < 1
+#error "Z4_BLOK_BOYU pozitif olmalidir"
+#endif
+
 /* Z3: eşit puanlarda küçük periyot indeksi kazanır. */
 typedef struct {
     double deger;
@@ -286,7 +294,7 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     double *sr = malloc((size_t)nf * sizeof(double));
 
     /* Her blok kendi tamponuna sahiptir; mevcut ekip görevleri paylaşır. */
-    const int blok_boyu = 64;
+    const int blok_boyu = Z4_BLOK_BOYU;
     int blok_sayisi = (nf + blok_boyu - 1) / blok_boyu;
     #pragma omp taskloop grainsize(1) shared(sr, tt, x)
     for (int blok = 0; blok < blok_sayisi; blok++) {

@@ -1,0 +1,4 @@
+problem,yontem,girdi,p,derleyici,places,bind,sure_s,metrik_adi,metrik,dogru,makine,zaman
+kolektif_otegezegen,z4_task_b64,G2-karisik.lcb,4,gcc-11.4,cores,close,7.195035,yildiz/s,1.11188,1,ubuntu-virtual-machine,2026-12-11T23:12:36
+kolektif_otegezegen,z4_task_b32,G2-karisik.lcb,4,gcc-11.4,cores,close,6.872989,yildiz/s,1.16398,1,ubuntu-virtual-machine,2026-12-11T23:13:20
+kolektif_otegezegen,z4_task_b256,G2-karisik.lcb,4,gcc-11.4,cores,close,6.957967,yildiz/s,1.14976,1,ubuntu-virtual-machine,2026-12-11T23:14:02

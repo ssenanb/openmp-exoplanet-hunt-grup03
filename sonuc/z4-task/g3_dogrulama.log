@@ -1,0 +1,25 @@
+G3 uçtan uca doğrulama; tek koşuluk süreler performans sonucu değildir.
+SHA-256 G3-uzun.lcb: 8f7abed7736280645d9dce7218427c1fed794b9ada38e78b68e1d6a01d7344eb
+SHA-256 bls_seri.c: 91c788a02655a4ab6d32e5b9e3413508083a6184d931be6170403db8209bdf50
+SHA-256 bls_paralel_z4_task.c: 5d21c3edd340be0b7a89d43101545b4db36850afcb9cd200dc61857de88f7d73
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=1 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_seri -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 1
+süre: 6.284 s  (0.16 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=1 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_task_p1.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 1
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 6.301 s  (0.16 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=4 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_task_p4.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 4
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 6.343 s  (0.16 yıldız/s)
+
+OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=8 /projects/openmp-exoplanet-hunt-z4-task/kod/bls_paralel_z4_task -i /projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb -o /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_task_p8.csv --ref /projects/openmp-exoplanet-hunt-z4-task/.cache/z4-task/G3_seri.csv
+/projects/openmp-exoplanet-hunt-grup03/veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 8
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 6.107 s  (0.16 yıldız/s)
+
+SONUC: 1, 4, 8 thread için seri referans kontrolü geçti.
