@@ -1,13 +1,47 @@
-# Üretilen ve indirilen veriler depoya konmaz
+# Veri paketleri ve yerelde yeniden üretilebilen referans/etiket dosyaları
+/veri/
+/sonuc/referans/
 *.lcb
 *.lcb.atlanan.txt
 *_gercek.csv
 *_toi.csv
 *_seri.csv
-kod/bls_seri
-kod/bls_paralel
-mast_onbellek/
-__pycache__/
 toi.csv
 grup*_tic.txt
-katalog_*.csv
+mast_onbellek/
+
+# Derlenmiş programlar ve derleme ara dosyaları
+/bin/
+/kod/bls_seri
+/kod/bls_paralel
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# Python ve yerel geliştirme önbellekleri
+/.cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Geçici günlükler; sonuc/ altındaki doğrulama kanıtları gönderilir.
+*.log
+!/sonuc/**/*.log
+
+# Yardımcı araçların çalışma dizininde ürettiği geçici kataloglar
+/kod/katalog_*.csv
+/katalog_*.csv
+# sonuc/ altındaki ölçüm, aday ve katalog CSV'leri dışlanmaz.
+
+# Editör ve işletim sistemi dosyaları
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

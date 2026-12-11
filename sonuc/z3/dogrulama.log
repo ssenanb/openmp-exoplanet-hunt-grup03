@@ -1,0 +1,80 @@
+
+KONTROL: gcc, kucuk, p=1
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 1
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 4.601 s  (1.30 yıldız/s)
+
+KONTROL: gcc, kucuk, p=2
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 2
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 4.269 s  (1.41 yıldız/s)
+
+KONTROL: gcc, kucuk, p=4
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 4
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 4.146 s  (1.45 yıldız/s)
+
+KONTROL: gcc, kucuk, p=8
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 8
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 4.133 s  (1.45 yıldız/s)
+
+KONTROL: gcc, kucuk, p=12
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 12
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 4.191 s  (1.43 yıldız/s)
+
+KONTROL: gcc, G1-ffi, p=8
+veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 8
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 12.316 s  (5.20 yıldız/s)
+
+KONTROL: gcc, G2-karisik, p=8
+veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 8
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 18.572 s  (0.43 yıldız/s)
+
+KONTROL: gcc, G3-uzun, p=8
+veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 8
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 9.469 s  (0.11 yıldız/s)
+
+KONTROL: clang, kucuk, p=1
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 1
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 3.585 s  (1.67 yıldız/s)
+
+KONTROL: clang, kucuk, p=2
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 2
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 3.571 s  (1.68 yıldız/s)
+
+KONTROL: clang, kucuk, p=4
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 4
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 3.561 s  (1.69 yıldız/s)
+
+KONTROL: clang, kucuk, p=8
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 8
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 3.677 s  (1.63 yıldız/s)
+
+KONTROL: clang, kucuk, p=12
+veri/sentetik/kucuk.lcb: 6 yıldız, 33041 nokta, p = 12
+referansla karşılaştırma: 6/6 yıldız uyumlu
+süre: 3.857 s  (1.56 yıldız/s)
+
+KONTROL: clang, G1-ffi, p=8
+veri/sentetik/G1-ffi.lcb: 64 yıldız, 78352 nokta, p = 8
+referansla karşılaştırma: 64/64 yıldız uyumlu
+süre: 9.901 s  (6.46 yıldız/s)
+
+KONTROL: clang, G2-karisik, p=8
+veri/sentetik/G2-karisik.lcb: 8 yıldız, 145571 nokta, p = 8
+referansla karşılaştırma: 8/8 yıldız uyumlu
+süre: 17.422 s  (0.46 yıldız/s)
+
+KONTROL: clang, G3-uzun, p=8
+veri/sentetik/G3-uzun.lcb: 1 yıldız, 54949 nokta, p = 8
+referansla karşılaştırma: 1/1 yıldız uyumlu
+süre: 14.833 s  (0.07 yıldız/s)
