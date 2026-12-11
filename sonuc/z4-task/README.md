@@ -16,9 +16,17 @@
 | 64 | 7.195035 | 8/8 |
 | 256 | 6.957967 | 8/8 |
 
-Bu deneyde en düşük medyan 32'de elde edildi. Tek girdi, tek thread sayısı ve sanal makine ölçümüyle genel üstünlük veya istatistiksel anlamlılık çıkarılamaz. Ortak ölçüm düzeneği yalnız medyanı kaydeder; bu kayıtta beş tekrarın ayrı süreleri ve dağılımı yoktur. G1/G3 ve diğer thread sayıları değerlendirilmeden varsayılan 64 değiştirilmedi. Bunlar blok seçimi ölçümleridir; Z4'ün Z1/Z2/nested yaklaşımlarına üstünlüğünü kanıtlamaz.
+G1 ve G3 için aynı deneyin özeti aşağıdadır:
 
-Ham medyan satırları `blok_g2_p4.csv`, kaynak/girdi özetleri ve deney sırası `blok_g2_p4.json`, derleme ve çalıştırma komutları `blok_g2_p4.log` içindedir. İndirgeme görev büyüklüğü 256'da sabit tutuldu; değiştirilen yalnız BLS periyot blok boyutudur.
+| Girdi | 32 | 64 | 256 | En düşük |
+|---|---:|---:|---:|---:|
+| G1-ffi, 4 thread | 3.020332 s | 2.867119 s | 2.927255 s | 64 |
+| G2-karisik, 4 thread | 6.872989 s | 7.195035 s | 6.957967 s | 32 |
+| G3-uzun, 4 thread | 6.607518 s | 6.493546 s | 2.340191 s | 256 |
+
+G3 tek uzun yıldız olduğu için görev oluşturma ve tampon ayırma maliyeti küçük bloklarda belirginleşiyor. Üç girdinin birlikte kullanılacağı tek varsayılan için **256** seçildi: G3'teki kazanç büyük, G1 ve G2'deki farklar küçüktür. Bu seçim bir sanal makinede, tek thread sayısı ve tek ölçüm oturumuyla yapılmıştır; diğer makinelerde yeniden ölçüm yapılmalıdır. Ortak ölçüm düzeneği yalnız medyanı kaydeder; bu kayıtta beş tekrarın ayrı süreleri ve dağılımı yoktur. Bunlar blok seçimi ölçümleridir; Z4'ün Z1/Z2/nested yaklaşımlarına üstünlüğünü kanıtlamaz.
+
+Ham medyan satırları `blok_g2_p4.csv`, `blok_g1_p4.csv`, `blok_g3_p4.csv` ve tamamlayıcı G3 koşusu `blok_g3_p4_dev.csv` içindedir. Kaynak/girdi özetleri ilgili `.json`, derleme ve çalıştırma komutları ilgili `.log` dosyalarındadır. İndirgeme görev büyüklüğü 256'da sabit tutuldu; değiştirilen yalnız BLS periyot blok boyutudur.
 
 Deneyi proje kökünden tekrar çalıştırmak için (`GIRDI` ve `REFERANS` yollarını mevcut dosyalarla değiştirin):
 
