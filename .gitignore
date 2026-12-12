@@ -6,6 +6,7 @@
 *_seri.csv
 kod/bls_seri
 kod/bls_paralel
+kod/bls_z2
 mast_onbellek/
 __pycache__/
 toi.csv

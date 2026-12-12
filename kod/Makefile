@@ -10,7 +10,7 @@ all: bls_seri
 bls_seri: bls_seri.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
-bls_paralel: bls_paralel.c $(BENCH)/bench.h
+bls_z2: bls_z2.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -DYONTEM_ADI=\"ic_runtime\" -I$(BENCH) -o $@ $< -lm
 
 # ---------------------------------------------------------------- sentetik girdiler
