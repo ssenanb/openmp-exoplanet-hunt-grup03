@@ -1,6 +1,6 @@
 # Ötegezegen Avı: Grup NN Raporu
 
-> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmaktadır. Tablolar dışındaki metin toplamda en çok 1500 kelimeyle sınırlıdır. Şekiller `sekil/` klasörüne konmakta ve rapora `![Şekil 1](sekil/...)` biçiminde eklenmektedir.
+> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmalıdır. Tablolar dışındaki metin toplamda en çok 1500 kelime olmalıdır. Şekiller `sekil/` klasörüne konmalı ve rapora `![Şekil 1](sekil/...)` biçiminde eklenmelidir.
 
 | Alan | Değer |
 |---|---|
@@ -17,7 +17,9 @@
 
 **Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
 
-[Z1, Z3, Z4 ve uygulanan ileri adımlar burada açıklanacaktır.]
+**Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
+
+[Z1, Z4 ve uygulanan ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
 
 ## 3. Ölçüm ortamı
 
@@ -26,62 +28,69 @@
 | Alan | Değer |
 |---|---|
 | Sunucu / işlemci modeli | Yerel Lenovo IdeaPad 1 15ALC7 (82R4); AMD Ryzen 7 5700U with Radeon Graphics |
-| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | 8 / 16 / 1 |
+| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | Yerel Z2: 8 / 16 / 1 |
 | Çekirdek türleri (ör. P/E) ve frekans | Aynı tür 8 çekirdek (P/E ayrımı yok); dinamik frekans, sistemin bildirdiği aralık yaklaşık 0.412–4.374 GHz; boost açık. |
-| Derleyiciler ve sürümleri | GCC 13.3.0 ve Clang 18.1.3 |
+| Derleyiciler ve sürümleri | Yerel Z2: GCC 13.3.0 ve Clang 18.1.3 |
 | Derleme bayrakları | `-O3 -march=native -fopenmp -Wall -Wextra` |
 | `OMP_PLACES` / `OMP_PROC_BIND` | `cores` / `close` |
 | Tekrar sayısı / raporlanan istatistik | 1 ısınma + 5 ölçüm; 5 ölçümün medyanı. |
 
 ## 4. Süre ve hızlanma
 
-**Tablo 2.1. Süre (s), girdi: G1-ffi**
+
+**Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları ölçümler tamamlandığında doldurulacaktır.
+
+**Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
+
+
+**Tablo 2.1. Süre (s): T_seri = 6.139, girdi: G1-ffi.lcb , derleyici: gcc-13.3** (G1)
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 9.524 | | | 9.763 | |
-| 2 | | | | 5.326 | |
-| 4 | | | | 3.992 | |
-| 8 | | | | 2.595 | |
-| 16 | | | | 2.230 | |
-| P_fiz = 8 | | | | 2.595 | |
-| P_mant = 16 | | | | 2.230 | |
+| 1 | 6.139 | 6.060 | 6.120 | | |
+| 2 | | 3.321 | 3.383 | | |
+| 4 | | 1.922 | 1.959 | | |
+| 8 | | 1.366 | 1.160 | | |
+| 16 | | 0.807 | 0.775 | | |
+| P_fiz = 14| | 0.905 | 0.788 | | |
+| P_mant = 20 | | 2.557 | 0.689 | | |
 
-**Tablo 2.2. Süre (s), girdi: G2-karisik**
-
-| p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
-|---|---|---|---|---|---|
-| 1 | 15.523 | | | 18.457 | |
-| 2 | | | | 9.024 | |
-| 4 | | | | 5.873 | |
-| 8 | | | | 4.091 | |
-| 16 | | | | 3.343 | |
-| P_fiz = 8 | | | | 4.091 | |
-| P_mant = 16 | | | | 3.343 | |
-
-**Tablo 2.3. Süre (s), girdi: G3-uzun**
+**Tablo 2.2. Süre (s): T_seri = 9.225, girdi: G2-karisik.lcb, derleyici: gcc-13.3** (G2)
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 9.002 | | | 9.921 | |
-| 2 | | | | 5.532 | |
-| 4 | | | | 2.934 | |
-| 8 | | | | 2.027 | |
-| 16 | | | | 1.585 | |
-| P_fiz = 8 | | | | 2.027 | |
-| P_mant = 16 | | | | 1.585 | |
+| 1 | 9.225 | 9.176 | 9.197 | | |
+| 2 | | 8.099 | 6.148 | | |
+| 4 | | 5.787 | 5.356 | | |
+| 8 | | 5.458 | 4.860 | | |
+| 16 | | 5.596 | 5.447 | | |
+| P_fiz = 14 | | 5.484 | 5.614 | | |
+| P_mant = 20| | 12.277 | 6.317 | | |
 
-Tablo 2.1–2.3’teki seri ve iç paralellik süreleri, Lenovo dizüstünde GCC 13.3 ile alınan yerel medyanlardır. İç paralellikte `dynamic,1` kullanıldı. Bu dizüstünde `P_fiz = 8` ve `P_mant = 16` olduğundan bu satırlarda sırasıyla 8 ve 16 thread ölçümleri gösterildi.
+**Tablo 2.3. Süre (s), girdi: ______ , derleyici: ______** (G3)
+
+**Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları ölçümler tamamlandığında doldurulacaktır.
+
+**Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
+
+
+| p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 4 | | | | | |
+| 8 | | | | | |
+| 16 | | | | | |
+| P_fiz = | | | | | |
+| P_mant = | | | | | |
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
 | Girdi | Dış dyn.: S | Dış dyn.: E | İç: S | İç: E | Son strateji: S | Son strateji: E |
 |---|---|---|---|---|---|---|
-| G1-ffi | | | 3.671 | 0.459 | | |
-| G2-karisik | | | 3.795 | 0.474 | | |
-| G3-uzun | | | 4.440 | 0.555 | | |
-
-İç paralellik için hızlanma ve verim, yerel seri medyanlar ve 8 thread ile ölçülen sürelerden hesaplandı.
+| G1-ffi | 7.79 | 0.56 | | | | |
+| G2-karisik | 1.64 | 0.12 | | | | |
+| G3-uzun | | | | | | |
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -95,28 +104,30 @@ Tablo 2.1–2.3’teki seri ve iç paralellik süreleri, Lenovo dizüstünde GCC
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | 0.2290 | |
-| 4 | | 0.1012 | |
-| 8 | | 0.1145 | |
-| P_fiz | | 0.1145 | |
+| 2 | | | |
+| 4 | | | |
+| 8 | | | |
+| P_fiz | | | |
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
 | Strateji | G1-ffi | G2-karisik | G3-uzun |
 |---|---|---|---|
-| Dış, `static` | | | |
-| Dış, `dynamic,1` | | | |
-| Dış, `guided` | | | |
+| Dış, `static` | 0.905 | 5.484 | |
+| Dış, `dynamic,1` | 0.788 | 5.614 | |
+| Dış, `guided` | 0.887 | 6.675 | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
-| İç, chunk = 1 | 2.595 | 4.091 | 2.027 |
+| İç, chunk = ____ | | | |
 | İç içe / task + taskloop (Z4) | | | |
 | + `simd` (İ1) | | | |
 
-G3’te 8 thread ile yapılan yerel GCC chunk deneyinde en düşük medyanı `dynamic,1` verdi (1.697 saniye). Tablodaki üç süre, aynı ayarla 8 thread kullanılarak yapılan ayrı yerel GCC ölçümlerinin medyanlarıdır.
+[Tabloların yorumu: hızlanmanın nerede doygunluğa ulaştığı, Karp–Flatt e değerinin p ile nasıl değiştiği ve bunun nedeni.]
 
 ## 5. Doğruluk ve geri bulma
 
-**Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti. Tablolara alınan `dynamic,1` ölçümlerinin tümünde `dogru=1` ve süre pozitiftir.
+**Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti. Z2 yerel `dynamic,1` ölçümlerinin tümünde `dogru=1` ve süre pozitiftir.
+
+**Z3 – İndirgeme doğrulaması.** [Test kodu](test/z3_indirgeme.c), üretim dosyası `kod/bls_paralel_z3.c` içindeki karşılaştırıcıyı ve kullanıcı tanımlı indirgemeyi doğrudan kullanır. `make -C kod bls_paralel_z3 test_z3` komutuyla derleme ve test gerçekleştirildi. Eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması sınandı. Dört veri düzeni, dört dizi uzunluğu ve 1, 2, 4, 8, 12 thread ile dörder tekrar olmak üzere toplam 320 paralel koşuda argmax, toplam ve kareler toplamı kontrolleri geçti. Test hedefinde `-UNDEBUG` ile assert kontrolleri etkin tutuldu; `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Bu kontroller, uçtan uca seri referans karşılaştırmasının, D kümesi geri bulma değerlendirmesinin veya performans ölçümlerinin yerine geçmez.
 
 **Tablo 7. Geri bulma (D-dogrulama, SDE ≥ 7)**
 
@@ -161,10 +172,12 @@ G3’te 8 thread ile yapılan yerel GCC chunk deneyinde en düşük medyanı `dy
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-| | | |
+| Yasin Engin (23\*\*\*510) | Z3: toplam ve deterministik argmax indirgemesi | Z3 kaynak kodu, indirgeme testi ve Makefile hedefleri |
 | | | |
 | | | |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
-[Hazır koddan ya da yapay zekâ araçlarından alınan her parça burada belirtilmektedir: hangi dosya, hangi kısım, hangi araç. Kullanılmadıysa "Kullanılmamıştır." yazılmaktadır.]
+**Z3.** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. `kod/bls_paralel_z3.c` içindeki Z3 indirgemelerinin, `test/z3_indirgeme.c` testinin, Makefile'daki Z3 hedeflerinin ve bu raporun Z3 açıklamalarının hazırlanmasında OpenAI Codex desteği kullanıldı.
+
+[Diğer grup üyelerinin hazır kod ve yapay zekâ kullanım beyanları buraya eklenecektir.]
