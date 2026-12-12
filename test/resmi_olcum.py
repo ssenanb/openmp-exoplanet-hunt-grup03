@@ -51,7 +51,7 @@ def main():
     source_dir = CACHE / "kaynak"
     # Z1 ve Z2 kaynakları ölçüm için uzak dallardan geçici olarak alınır.
     source_from_git("origin/sena", "kod/bls_paralel_z1.c", source_dir / "bls_paralel_z1.c")
-    source_from_git("origin/z2-ic-paralellik", "kod/bls_paralel.c", source_dir / "bls_paralel_z2.c")
+    source_from_git("origin/z2-ic-paralellik", "kod/bls_paralel_z2.c", source_dir / "bls_paralel_z2.c")
 
     compiler = os.environ.get("CC", "gcc")
     flags = ["-O3", "-march=native", "-fopenmp", "-Wall", "-Wextra", "-I" + str(ROOT / "ortak")]
