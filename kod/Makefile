@@ -31,6 +31,9 @@ bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
 bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
+bls_paralel_z4_task: bls_paralel_z4_task.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+
 ../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
 	mkdir -p ../.cache/z3
 	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
@@ -38,9 +41,24 @@ bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 test_z3: ../.cache/z3/test_indirgeme_gcc
 	OMP_PROC_BIND=close OMP_PLACES=cores $<
 
+../.cache/z4-task/test_indirgeme: ../test/z4_task_indirgeme.c bls_paralel_z4_task.c $(BENCH)/bench.h
+	mkdir -p ../.cache/z4-task
+	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
+
+test_z4_task: ../.cache/z4-task/test_indirgeme
+	OMP_DYNAMIC=FALSE OMP_PROC_BIND=close OMP_PLACES=cores $<
+
+test_z4_matrix: veri_z4_hizli bls_seri bls_paralel_z4_task
+	$(PY) ../test/z4_dogruluk.py
+
+test_z4_matrix_d: veri bls_seri bls_paralel_z4_task
+	$(PY) ../test/z4_dogruluk.py --d
+
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
 veri: kucuk.lcb G1-ffi.lcb G2-karisik.lcb G3-uzun.lcb D-dogrulama.lcb
+
+veri_z4_hizli: kucuk.lcb G1-ffi.lcb G2-karisik.lcb G3-uzun.lcb
 
 kucuk.lcb:          # geliştirme için, birkaç saniye
 	$(PY) sentetik_uret.py --yildiz 6 --tohum 7 --kadans 10 -o $@ --gercek kucuk_gercek.csv
@@ -65,9 +83,9 @@ dogrula: bls_seri kucuk.lcb
 	$(PY) degerlendir.py --aday kucuk_seri.csv --gercek kucuk_gercek.csv
 
 clean:
-	rm -f bls_seri bls_paralel_z3 ../.cache/z3/test_indirgeme_gcc *.o
+	rm -f bls_seri bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
 
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv
 
-.PHONY: all bls_paralel_z3 test_z3 veri ref dogrula clean temizle
+.PHONY: all bls_paralel_z3 bls_paralel_z4_task test_z3 test_z4_task test_z4_matrix test_z4_matrix_d veri veri_z4_hizli ref dogrula clean temizle
