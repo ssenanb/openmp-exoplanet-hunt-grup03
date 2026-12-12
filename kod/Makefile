@@ -37,18 +37,13 @@ bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
 
-bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
-	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
-
 bls_paralel_z4_task: bls_paralel_z4_task.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
-../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
-	mkdir -p ../.cache/z3
-	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
-
-test_z3: ../.cache/z3/test_indirgeme_gcc
-	OMP_PROC_BIND=close OMP_PLACES=cores $<
+# Teslim komutları ./bls_paralel adını kullanır; Z4 kaynak dosyası görev
+# izlenebilirliği için bls_paralel_z4_task.c olarak bırakılır.
+bls_paralel: bls_paralel_z4_task.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
 ../.cache/z4-task/test_indirgeme: ../test/z4_task_indirgeme.c bls_paralel_z4_task.c $(BENCH)/bench.h
 	mkdir -p ../.cache/z4-task
@@ -92,9 +87,9 @@ dogrula: bls_seri kucuk.lcb
 	$(PY) degerlendir.py --aday kucuk_seri.csv --gercek kucuk_gercek.csv
 
 clean:
-	rm -f bls_seri bls_paralel_z2 bls_paralel_i1 bls_paralel_i4 bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
+	rm -f bls_seri bls_paralel bls_paralel_z2 bls_paralel_i1 bls_paralel_i4 bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
 
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv
 
-.PHONY: all bls_paralel_z3 bls_paralel_z4_task test_z3 test_z4_task test_z4_matrix test_z4_matrix_d veri veri_z4_hizli ref dogrula clean temizle
+.PHONY: all bls_paralel bls_paralel_z2 bls_paralel_i1 bls_paralel_i4 bls_paralel_z3 bls_paralel_z4_task test_z3 test_z4_task test_z4_matrix test_z4_matrix_d veri veri_z4_hizli ref dogrula clean temizle
