@@ -1,0 +1,29 @@
+kod/bls_paralel_z2.c:329:23: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:329:23: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:257:23: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:257:23: optimized:  loop versioned for vectorization because of possible aliasing
+kod/bls_paralel_z2.c:257:23: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:245:34: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:245:34: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:166:23: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:166:23: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:159:23: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:159:23: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:414:12: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:414:12: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:414:12: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:414:12: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:414:12: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:414:12: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:269:21: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:271:32: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:269:21: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:257:23: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:257:23: optimized:  loop versioned for vectorization because of possible aliasing
+kod/bls_paralel_z2.c:257:23: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:245:34: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:245:34: optimized: loop vectorized using 16 byte vectors
+kod/bls_paralel_z2.c:524:23: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:513:18: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:513:18: optimized: basic block part vectorized using 32 byte vectors
+kod/bls_paralel_z2.c:513:18: optimized: basic block part vectorized using 32 byte vectors

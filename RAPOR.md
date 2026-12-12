@@ -15,9 +15,15 @@
 
 ## 2. Paralelleştirme stratejisi
 
+**Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
+
+**İ1 – Z2 üzerinde SIMD.** Önce her noktanın faz kutusu `omp simd` ile hesaplandı. Aynı kutuya düşen noktaların toplamı ayrı bir döngüde sırayla güncellendi. Kutu taramasında geçersiz pencerelere sıfır puan verildi ve en yüksek puan `reduction(max:en)` ile bulundu. Kazanan periyodun başlangıç kutusu ve süresi seri sürümün karşılaştırma sırasıyla belirlendi.
+
+**İ4 – Z2 üzerinde paralel detrend.** Her thread, ardışık bir zaman aralığının kayan medyanlarını kendi tamponu ve pencere sınırlarıyla hesapladı. Sonuçlar özgün indekslerine yazıldı. Tüm thread’ler bitince geçerli noktalar zaman sırasına göre sıkıştırıldı.
+
 **Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
 
-[Z1, Z2, Z4 ve uygulanan ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
+[Z1, Z4 ve diğer ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
 
 ## 3. Ölçüm ortamı
 
@@ -25,13 +31,13 @@
 
 | Alan | Değer |
 |---|---|
-| Sunucu / işlemci modeli | |
-| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | |
-| Çekirdek türleri (ör. P/E) ve frekans | |
-| Derleyiciler ve sürümleri | |
-| Derleme bayrakları | |
-| `OMP_PLACES` / `OMP_PROC_BIND` | |
-| Tekrar sayısı / raporlanan istatistik | |
+| Sunucu / işlemci modeli | Yerel Lenovo IdeaPad 1 15ALC7 (82R4); AMD Ryzen 7 5700U with Radeon Graphics |
+| Fiziksel çekirdek / mantıksal işlemci / NUMA düğümü | Yerel Z2: 8 / 16 / 1 |
+| Çekirdek türleri (ör. P/E) ve frekans | Aynı tür 8 çekirdek (P/E ayrımı yok); dinamik frekans, sistemin bildirdiği aralık yaklaşık 0.412–4.374 GHz; boost açık. |
+| Derleyiciler ve sürümleri | Yerel Z2: GCC 13.3.0 ve Clang 18.1.3 |
+| Derleme bayrakları | `-O3 -march=native -fopenmp -Wall -Wextra` |
+| `OMP_PLACES` / `OMP_PROC_BIND` | `cores` / `close` |
+| Tekrar sayısı / raporlanan istatistik | 1 ısınma + 5 ölçüm; 5 ölçümün medyanı. |
 
 ## 4. Süre ve hızlanma
 
@@ -102,10 +108,10 @@
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | | |
-| 4 | | | |
-| 8 | | | |
-| P_fiz | | | |
+| 2 | | 0.3586 | 0.3451 |
+| 4 | | 0.1721 | 0.1917 |
+| 8 | | 0.1866 | 0.1454 |
+| P_fiz | | 0.1866 | 0.1454 |
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
@@ -115,13 +121,17 @@
 | Dış, `dynamic,1` | 0.788 | 5.614 | |
 | Dış, `guided` | 0.887 | 6.675 | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
-| İç, chunk = ____ | | | |
+| İç, chunk = 1 | 2.666 | 4.124 | 2.217 |
 | İç içe / task + taskloop (Z4) | | | |
-| + `simd` (İ1) | | | |
+| İç + `simd` (İ1) | 1.139 | 3.110 | 1.604 |
 
-[Tabloların yorumu: hızlanmanın nerede doygunluğa ulaştığı, Karp–Flatt e değerinin p ile nasıl değiştiği ve bunun nedeni.]
+Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Dış paralellik satırları farklı bir makinede ölçüldü. G3 seri medyanı 7.692556 s ile hesaplanan Karp–Flatt değeri 8 thread’de İ4 ile 0.1866 düzeyinden 0.1454 düzeyine indi. Bu değer senkronizasyon ve yük dengesizliğini de içerir.
+
+İ1 derlemesinde `-fno-trapping-math` kullanıldı. GCC’nin [`-fopt-info-vec` çıktısı](sonuc/z2-i1-i4/vektor.txt) hem faz indekslerinin hem kutu puanlarının 32 baytlık vektörlerle hesaplandığını gösterdi. [Yerel deney sonuçları ve yöntem](sonuc/z2-i1-i4/README.md)
 
 ## 5. Doğruluk ve geri bulma
+
+**Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti. Z2 yerel `dynamic,1` ölçümlerinin tümünde `dogru=1` ve süre pozitiftir.
 
 **Z3 – İndirgeme doğrulaması.** [Test kodu](test/z3_indirgeme.c), üretim dosyası `kod/bls_paralel_z3.c` içindeki karşılaştırıcıyı ve kullanıcı tanımlı indirgemeyi doğrudan kullanır. `make -C kod bls_paralel_z3 test_z3` komutuyla derleme ve test gerçekleştirildi. Eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması sınandı. Dört veri düzeni, dört dizi uzunluğu ve 1, 2, 4, 8, 12 thread ile dörder tekrar olmak üzere toplam 320 paralel koşuda argmax, toplam ve kareler toplamı kontrolleri geçti. Test hedefinde `-UNDEBUG` ile assert kontrolleri etkin tutuldu; `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Bu kontroller, uçtan uca seri referans karşılaştırmasının, D kümesi geri bulma değerlendirmesinin veya performans ölçümlerinin yerine geçmez.
 
@@ -173,6 +183,8 @@
 | | | |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
+
+**Z2, İ1 ve İ4.** Ödevdeki `kod/bls_seri.c` temel alındı. Z2 periyot döngüsü, SIMD taraması, paralel detrend, ölçüm betiği ve bu deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
 **Z3.** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. `kod/bls_paralel_z3.c` içindeki Z3 indirgemelerinin, `test/z3_indirgeme.c` testinin, Makefile'daki Z3 hedeflerinin ve bu raporun Z3 açıklamalarının hazırlanmasında OpenAI Codex desteği kullanıldı.
 
