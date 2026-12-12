@@ -127,7 +127,14 @@
 
 Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Dış paralellik satırları farklı bir makinede ölçüldü. G3 seri medyanı 7.692556 s ile hesaplanan Karp–Flatt değeri 8 thread’de İ4 ile 0.1866 düzeyinden 0.1454 düzeyine indi. Bu değer senkronizasyon ve yük dengesizliğini de içerir.
 
-İ1 derlemesinde `-fno-trapping-math` kullanıldı. GCC’nin [`-fopt-info-vec` çıktısı](sonuc/z2-i1-i4/vektor.txt) hem faz indekslerinin hem kutu puanlarının 32 baytlık vektörlerle hesaplandığını gösterdi. [Yerel deney sonuçları ve yöntem](sonuc/z2-i1-i4/README.md)
+Süreler, İ1 ve İ4 ayrı kaynak dosyalarına taşınmadan önce Z2 üzerinde ayrı ayrı ölçüldü. G3’te 8 thread ile GCC medyanı paralel detrend uygulandığında 2.217 s’den 1.940 s’ye düştü. Clang ile aynı karşılaştırmada 2.256 s ve 1.745 s ölçüldü.
+
+İ1 için Clang ile 8 thread’de G1, G2 ve G3 süreleri sırasıyla 2.421 s, 3.423 s ve 1.544 s oldu. İ1 derlemesinde `-fno-trapping-math` kullanıldı. GCC’nin `-fopt-info-vec` çıktısında faz indeksi ve kutu puanı döngüleri şöyle görünüyor.
+
+```text
+kod/bls_paralel_i1.c:217:34: optimized: loop vectorized using 32 byte vectors
+kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
+```
 
 ## 5. Doğruluk ve geri bulma
 
@@ -184,7 +191,7 @@ Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynam
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
-**Z2, İ1 ve İ4.** Ödevdeki `kod/bls_seri.c` temel alındı. Z2 periyot döngüsü, SIMD taraması, paralel detrend, ölçüm betiği ve bu deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
+**Z2, İ1 ve İ4.** Ödevdeki `kod/bls_seri.c` temel alındı. Z2 periyot döngüsü, SIMD taraması, paralel detrend ve bu deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
 **Z3.** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. `kod/bls_paralel_z3.c` içindeki Z3 indirgemelerinin, `test/z3_indirgeme.c` testinin, Makefile'daki Z3 hedeflerinin ve bu raporun Z3 açıklamalarının hazırlanmasında OpenAI Codex desteği kullanıldı.
 
