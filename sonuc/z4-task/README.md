@@ -31,12 +31,12 @@ Ham medyan satırları `blok_g2_p4.csv`, `blok_g1_p4.csv`, `blok_g3_p4.csv` ve t
 Deneyi proje kökünden tekrar çalıştırmak için (`GIRDI` ve `REFERANS` yollarını mevcut dosyalarla değiştirin):
 
 ```bash
-python3 test/z4_blok_olc.py --girdi GIRDI --ref REFERANS --thread 4 --sonuc sonuc/z4-task/blok_g2_p4_yeni.csv
+python3 test/z4_blok.py --girdi GIRDI --ref REFERANS --thread 4 --sonuc sonuc/z4-task/blok_g2_p4_yeni.csv
 ```
 
 ## Geniş doğruluk matrisi
 
-`test/z4_dogruluk_matrisi.py` ile varsayılan 256 blok boyutunda toplam 27 uçtan uca koşu yapıldı. `kucuk`, G1, G2, G3 ve gerçek TIC 757030 için 1/2/4/8/12 thread; D-doğrulama için 1 ve 4 thread kullanıldı. Her koşu seri CSV ile karşılaştırıldı:
+`test/z4_dogruluk.py` ile varsayılan 256 blok boyutunda toplam 27 uçtan uca koşu yapıldı. `kucuk`, G1, G2, G3 ve gerçek TIC 757030 için 1/2/4/8/12 thread; D-doğrulama için 1 ve 4 thread kullanıldı. Her koşu seri CSV ile karşılaştırıldı:
 
 | Girdi | Koşu sayısı | Sonuç |
 |---|---:|---|
@@ -66,7 +66,7 @@ make -C kod test_z4_matrix_d
 Gerçek bir `.lcb` paketini de eklemek için:
 
 ```bash
-python3 test/z4_dogruluk_matrisi.py --real /path/to/star.lcb --threads 1 2 4 8
+python3 test/z4_dogruluk.py --real /path/to/star.lcb --threads 1 2 4 8
 ```
 
 Varsayılan raporlar `.cache/z4-task/dogruluk_matrisi.csv` ve aynı adlı `.log` dosyasına yazılır; böylece test çalıştırmak kaynak dosyalarını değiştirmez.

@@ -31,10 +31,10 @@ test_z4_task: ../.cache/z4-task/test_indirgeme
 	OMP_DYNAMIC=FALSE OMP_PROC_BIND=close OMP_PLACES=cores $<
 
 test_z4_matrix: veri_z4_hizli bls_seri bls_paralel_z4_task
-	$(PY) ../test/z4_dogruluk_matrisi.py
+	$(PY) ../test/z4_dogruluk.py
 
 test_z4_matrix_d: veri bls_seri bls_paralel_z4_task
-	$(PY) ../test/z4_dogruluk_matrisi.py --d
+	$(PY) ../test/z4_dogruluk.py --d
 
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
