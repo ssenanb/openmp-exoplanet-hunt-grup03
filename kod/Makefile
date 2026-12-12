@@ -21,8 +21,16 @@ bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 test_z3: ../.cache/z3/test_indirgeme_gcc
 	OMP_PROC_BIND=close OMP_PLACES=cores $<
 
-bls_z2: bls_z2.c $(BENCH)/bench.h
+bls_paralel_z2: bls_paralel_z2.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -DYONTEM_ADI=\"ic_runtime\" -I$(BENCH) -o $@ $< -lm
+
+
+bls_paralel_z2_i1: bls_paralel_z2.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -fno-trapping-math -DI1 -DYONTEM_ADI=\"z2_i1\" -I$(BENCH) -o $@ $< -lm
+
+
+bls_paralel_z2_i4: bls_paralel_z2.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -DI4 -DYONTEM_ADI=\"z2_i4\" -I$(BENCH) -o $@ $< -lm
 
 
 bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
@@ -84,7 +92,7 @@ dogrula: bls_seri kucuk.lcb
 	$(PY) degerlendir.py --aday kucuk_seri.csv --gercek kucuk_gercek.csv
 
 clean:
-	rm -f bls_seri bls_z2 bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
+	rm -f bls_seri bls_paralel_z2 bls_paralel_z2_i1 bls_paralel_z2_i4 bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
 
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv

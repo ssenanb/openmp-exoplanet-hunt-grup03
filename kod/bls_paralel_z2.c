@@ -1,5 +1,5 @@
-/* bls_seri.c — TESS ışık eğrilerinde Box Least Squares (BLS) ile geçiş araması.
- * Seri referans sürüm. Kovács, Zucker & Mazeh (2002) yöntemi; faz katlama + binleme.
+/* bls_paralel_z2.c — TESS ışık eğrilerinde Box Least Squares (BLS) ile geçiş araması.
+ * Z2 iç paralellik, isteğe bağlı İ1 ve İ4. Kovács, Zucker & Mazeh (2002) yöntemi; faz katlama + binleme.
  *
  * Her yıldız için:
  *   1. Detrend: kayan medyan (pencere W gün) ile normalize, yukarı aykırı noktaları (parlama) at.
@@ -11,11 +11,7 @@
  *
  * Paralelleştirilecek yerler "TODO(OpenMP)" ile işaretlidir.
  *
- * Derleme : make
- * Çalıştırma:
- *   ./bls_seri -i test.lcb -o adaylar_seri.csv                 (tek koşu, süre yazar)
- *   ./bls_seri -i test.lcb -o adaylar.csv --olc                (bench.h: 1 ısınma + 5 tekrar, CSV'ye kayıt)
- *   ./bls_seri -i test.lcb -o adaylar.csv --ref adaylar_seri.csv   (referansla karşılaştır)
+ * Derleme: make bls_paralel_z2 bls_paralel_z2_i1 bls_paralel_z2_i4
  */
 #include <math.h>
 #include <stdint.h>
@@ -26,7 +22,7 @@
 #include "bench.h"
 
 #ifndef YONTEM_ADI
-#define YONTEM_ADI "seri"
+#define YONTEM_ADI "ic_runtime"
 #endif
 
 /* ------------------------------------------------------------------ veri yapıları */
@@ -120,19 +116,45 @@ static double secim_d(double *a, int n, int k)   /* secim()'in double sürümü 
  * Çıktı: tt[], x[] (en çok n eleman), dönüş: kalan nokta sayısı. */
 static int detrend(const Yildiz *y, double W, double *tt, float *x)
 {
-    int n = y->n, lo = 0, hi = 0, m = 0;
+    int n = y->n, m = 0;
     float *tampon = malloc((size_t)n * sizeof(float));
-    /* TODO(OpenMP) [İ4]: her noktanın medyanı bağımsızdır. Sıkıştırma (m++) ve iki işaretçi
-     * (lo, hi) döngüyü sıralı yapar: önce x[i]'yi paralel hesaplayıp sonra sıkıştırın. */
-    for (int i = 0; i < n; i++) {
-        while (y->t[lo] < y->t[i] - 0.5 * W) lo++;
-        while (hi < n && y->t[hi] <= y->t[i] + 0.5 * W) hi++;
-        int w = hi - lo;
-        memcpy(tampon, y->f + lo, (size_t)w * sizeof(float));
-        float med = secim(tampon, w, w / 2);
-        float v = y->f[i] / med - 1.0f;
-        if (isfinite(v)) { tt[m] = y->t[i]; x[m] = v; m++; }
+    if (!tampon) exit(EXIT_FAILURE);
+#ifdef I4
+    /* Statik blokta i artar. Her thread pencere sınırlarını kendisi ilerletir. */
+    #pragma omp parallel
+#endif
+    {
+        int lo = 0, hi = 0;
+#ifdef I4
+        float *yerel = malloc((size_t)n * sizeof(float));
+        if (!yerel) exit(EXIT_FAILURE);
+        #pragma omp for schedule(static)
+#else
+        float *yerel = tampon;
+#endif
+        for (int i = 0; i < n; i++) {
+            while (y->t[lo] < y->t[i] - 0.5 * W) lo++;
+            while (hi < n && y->t[hi] <= y->t[i] + 0.5 * W) hi++;
+            int w = hi - lo;
+            memcpy(yerel, y->f + lo, (size_t)w * sizeof(float));
+            float med = secim(yerel, w, w / 2);
+            float v = y->f[i] / med - 1.0f;
+#ifdef I4
+            x[i] = v;
+#else
+            if (isfinite(v)) { tt[m] = y->t[i]; x[m] = v; m++; }
+#endif
+        }
+#ifdef I4
+        free(yerel);
+#endif
     }
+#ifdef I4
+    /* Tüm medyanlar hazır. Geçerli noktaların zaman sırasını koru. */
+    for (int i = 0; i < n; i++) {
+        if (isfinite(x[i])) { tt[m] = y->t[i]; x[m] = x[i]; m++; }
+    }
+#endif
     /* Yukarı yönlü aykırı değerler (parlama): 4 × 1,4826 × MAD üstü atılır. */
     for (int i = 0; i < m; i++) tampon[i] = fabsf(x[i]);
     float sig = 1.4826f * secim(tampon, m, m / 2);
@@ -160,7 +182,31 @@ static int onbin(double *tt, float *x, int m, double b)
 }
 
 /* ------------------------------------------------------------------ BLS çekirdeği */
-typedef struct { double *S, *C; } Tampon;    /* katlanmış kutular + önek toplamları */
+typedef struct {
+    double *S, *C;
+    int *indeks;
+} Tampon;
+
+static Tampon tampon_ayir(int boy, int m)
+{
+    Tampon tb = { malloc((size_t)boy * sizeof(double)),
+                  malloc((size_t)boy * sizeof(double)), NULL };
+    if (!tb.S || !tb.C) exit(EXIT_FAILURE);
+#ifdef I1
+    tb.indeks = malloc((size_t)m * sizeof(int));
+    if (!tb.indeks) exit(EXIT_FAILURE);
+#else
+    (void)m;
+#endif
+    return tb;
+}
+
+static void tampon_birak(Tampon tb)
+{
+    free(tb.S);
+    free(tb.C);
+    free(tb.indeks);
+}
 
 /* Frekans ızgarası: f_k = fmin * (1 + eps)^k, eps = kutu / (2 T). Faz kayması tüm taban
  * boyunca yarım kutuyu geçmez. Her f_k doğrudan k'dan hesaplanır (bağımlılık yok). */
@@ -170,6 +216,14 @@ static int izgara(const Ayar *a, double taban, double *fmin, double *lnadim)
     *fmin = 1.0 / pmax;
     *lnadim = log1p(0.5 * a->kutu_gun / taban);
     return (int)floor(log((1.0 / a->pmin) / *fmin) / *lnadim) + 1;
+}
+
+static inline int faz_kutusu(double t, double t_ref, double f, double nbf, int nb)
+{
+    double u = (t - t_ref) * f;
+    u -= floor(u);
+    int b = (int)(u * nbf);
+    return b >= nb ? nb - 1 : b;
 }
 
 /* Tek periyot için BLS: en iyi güç (s^2 / (r (N - r))), başlangıç kutusu ve süre indeksi. */
@@ -183,14 +237,19 @@ static double bls_periyot(const double *tt, const float *x, int m, double P, con
     memset(S, 0, (size_t)(nb + kmax + 1) * sizeof(double));
     memset(C, 0, (size_t)(nb + kmax + 1) * sizeof(double));
 
-    /* Katlama: her nokta bir faz kutusuna eklenir.
-     * TODO(OpenMP) [simd]: faz/kutu indeksini ayrı bir döngüde #pragma omp simd ile hesaplayın;
-     * saçılımlı toplama (S[b] += ...) ayrı döngüde kalsın. */
+#ifdef I1
+    /* İ1: indeksler bağımsız, aynı kutuya eklemeler sıralı. */
+    int *indeks = tb->indeks;
+    #pragma omp simd
+    for (int i = 0; i < m; i++)
+        indeks[i] = faz_kutusu(tt[i], t_ref, f, nbf, nb);
+#endif
     for (int i = 0; i < m; i++) {
-        double u = (tt[i] - t_ref) * f;
-        u -= floor(u);
-        int b = (int)(u * nbf);
-        if (b >= nb) b = nb - 1;
+#ifdef I1
+        int b = indeks[i];
+#else
+        int b = faz_kutusu(tt[i], t_ref, f, nbf, nb);
+#endif
         S[b + 1] += x[i];
         C[b + 1] += 1.0;
     }
@@ -200,11 +259,31 @@ static double bls_periyot(const double *tt, const float *x, int m, double P, con
 
     const double N = (double)m;
     double en = 0.0;
+#ifdef I1
+    /* Tarama yalnız puan ister. Kazanan periyodun ayrıntıları için
+     * aşağıdaki seri karşılaştırma sırası ve eşitlik kuralı korunur. */
+    if (!j_en) {
+        for (int d = 0; d < a->nsure; d++) {
+            int k = a->kutu_sure[d];
+            if (k > a->qmax * nb) break;
+            #pragma omp simd reduction(max:en)
+            for (int j = 0; j < nb; j++) {
+                double s = S[j + k] - S[j];
+                double r = C[j + k] - C[j];
+                int uygun = (s < 0.0) & (r >= 3.0) & (r < N);
+                double pay = uygun ? s * s : 0.0;
+                double payda = uygun ? r * (N - r) : 1.0;
+                double puan = pay / payda;
+                en = puan > en ? puan : en;
+            }
+        }
+        return en;
+    }
+#endif
     *j_en = -1;
     for (int d = 0; d < a->nsure; d++) {
         int k = a->kutu_sure[d];
         if (k > a->qmax * nb) break;
-        /* TODO(OpenMP) [simd]: bu iç döngü dallanmasız yazılırsa vektörleşir (max indirgemesi). */
         for (int j = 0; j < nb; j++) {
             double s = S[j + k] - S[j], r = C[j + k] - C[j];
             if (s < 0.0 && r >= 3.0 && r < N) {
@@ -268,47 +347,23 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     int nbmax = (int)ceil(1.0 / fmin / a->kutu_gun) + 1;
     double *sr = malloc((size_t)nf * sizeof(double));
 
-    /* TODO(OpenMP) [iç paralellik]: periyot döngüsünü paralelleştirin. Tampon her thread'e
-     * özel olmalı (paralel bölgenin içinde ayırın). sr[k] her k için bağımsızdır. */
-    /* Z2: Her thread kendi tamponuyla farklı periyotları hesaplar. */
-#pragma omp parallel
-{
-    Tampon yerel_tb = {
-        malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
-        malloc((size_t)(nbmax + kmax + 2) * sizeof(double))
-    };
-
-    if (yerel_tb.S == NULL || yerel_tb.C == NULL) {
-        fprintf(stderr, "Tampon icin bellek ayrilamadi\n");
-        exit(EXIT_FAILURE);
+    int boy = nbmax + kmax + 2;
+    #pragma omp parallel
+    {
+        Tampon yerel = tampon_ayir(boy, m);
+        #pragma omp for schedule(runtime)
+        for (int k = 0; k < nf; k++) {
+            double P = 1.0 / (fmin * exp(k * lnadim));
+#ifdef I1
+            sr[k] = sqrt(bls_periyot(tt, x, m, P, a, &yerel, NULL, NULL, NULL, NULL));
+#else
+            int j, d;
+            double s, r;
+            sr[k] = sqrt(bls_periyot(tt, x, m, P, a, &yerel, &j, &d, &s, &r));
+#endif
+        }
+        tampon_birak(yerel);
     }
-
-    #pragma omp for schedule(runtime)
-    for (int k = 0; k < nf; k++) {
-        double P = 1.0 / (fmin * exp(k * lnadim));
-        int j, d;
-        double s, r;
-
-        sr[k] = sqrt(
-            bls_periyot(tt, x, m, P, a,
-                        &yerel_tb, &j, &d, &s, &r)
-        );
-    }
-
-    free(yerel_tb.S);
-    free(yerel_tb.C);
-}
-
-/* Fonksiyonun devamındaki son seri hesap için tampon. */
-Tampon tb = {
-    malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
-    malloc((size_t)(nbmax + kmax + 2) * sizeof(double))
-};
-
-if (tb.S == NULL || tb.C == NULL) {
-    fprintf(stderr, "Son hesap icin bellek ayrilamadi\n");
-    exit(EXIT_FAILURE);
-}
 
     /* Spektrum düzeltme: SR(P) uzun periyotlara doğru yükselir (daha çok faz denemesi, daha az
      * geçiş). Her SPEKTRUM_ADIM frekansta bir, ±SPEKTRUM_YARIM komşunun medyanı alınır; aradaki
@@ -347,7 +402,8 @@ if (tb.S == NULL || tb.C == NULL) {
     double ort = top / nf, std = sqrt(fmax(top2 / nf - ort * ort, 1e-30));
 
     double P = 1.0 / (fmin * exp(k_en * lnadim));
-    int j, d; double s, r;
+    int j, d = 0; double s, r;
+    Tampon tb = tampon_ayir(boy, m);
     bls_periyot(tt, x, m, P, a, &tb, &j, &d, &s, &r);
     if (j < 0) { j = 0; d = 0; }                     /* geçerli kutu yok (çok kısa eğri) */
     int kk = a->kutu_sure[d];
@@ -359,7 +415,7 @@ if (tb.S == NULL || tb.C == NULL) {
     c->n_periyot = nf;
     ozellikler(tt, x, m, c);
 
-    free(tb.S); free(tb.C); free(sr); free(srd); free(tt); free(x);
+    tampon_birak(tb); free(sr); free(srd); free(tt); free(x);
 }
 
 /* ------------------------------------------------------------------ tüm paket */

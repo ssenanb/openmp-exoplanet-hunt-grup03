@@ -6,7 +6,9 @@
 *_seri.csv
 kod/bls_seri
 kod/bls_paralel
-kod/bls_z2
+kod/bls_paralel_z2
+kod/bls_paralel_z2_i1
+kod/bls_paralel_z2_i4
 kod/bls_paralel_z3
 kod/bls_paralel_z4_task
 /.cache/
