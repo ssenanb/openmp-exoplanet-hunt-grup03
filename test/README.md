@@ -12,6 +12,27 @@ Derleme bayrakları ödev kurallarındaki varsayılanlardır: `-O3 -march=native
 
 ## Z4-A iç içe paralellik ve eşik deneyleri
 
+### Test özeti
+
+Depo kökünden aşağıdaki komutlardan birini çalıştırın. Makefile bu daldaki
+`kod/bls_paralel_z4-1.c` dosyasını kullanır. Dal değiştirmek veya GitHub'dan
+ayrıca kaynak indirmek gerekmez. Python 3, NumPy ve OpenMP destekli bir
+derleyici gerekir. İstatistikler için SciPy de kurulu olmalıdır.
+
+| Komut | Kapsam |
+|---|---|
+| `make -C kod test_z4_ic` | Z3 indirgemesi, eşit maksimumlar, eşik sınırları, periyot sayımı ve seri spektrum uyumu |
+| `make -C kod test_z4_esik` | G1, G2 ve G3 üzerinde sabit `IC_ESIK` seçeneklerinin ayrı taraması |
+| `make -C kod test_z4_deney` | Mini pakette ekip oranı, Z3 eşiği, ekip oluşturma maliyeti, aşırı abonelik ve uyarlanabilir eşik |
+| `make -C kod test_z4_kaynak` | Mini pakette Nested yük dengesi, bariyer beklemesi, Nested ve Task bellek karşılaştırması |
+| `make -C kod test_z4_tam` | Doğrulama, ardından G1–G3 üzerinde beş deney, istatistik ve kaynak ölçümleri. Sabit eşik taraması ayrı çalışır. |
+
+Tek paket için `make -C kod test_z4_tam Z4_GIRDI=G2-karisik` kullanın.
+Derleyiciyi `CC=gcc` veya `CC=clang` ile seçebilirsiniz. Sonuçlar
+`.cache/z4-ic-esik/` altına yazılır. Bu dizin Git tarafından yok sayılır.
+
+### Başka bir daldaki sürümü sınama
+
 [Ayrıntılı deney kılavuzu](z4_ic_esik.md) sınır değerlerini, görev dağılımını,
 spektrum kontrolünü ve ölçüm sonuçlarının nasıl yorumlanacağını açıklar.
 Depo kökünde NumPy kurulu bir Python 3 ortamıyla çalıştırın.
