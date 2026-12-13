@@ -15,6 +15,8 @@
 
 ## 2. Paralelleştirme stratejisi
 
+**Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
+
 **Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
 
 **İ1 – Z2 üzerinde SIMD.** Önce her noktanın faz kutusu `omp simd` ile hesaplandı. Aynı kutuya düşen noktaların toplamı ayrı bir döngüde sırayla güncellendi. Kutu taramasında geçersiz pencerelere sıfır puan verildi ve en yüksek puan `reduction(max:en)` ile bulundu. Kazanan periyodun başlangıç kutusu ve süresi seri sürümün karşılaştırma sırasıyla belirlendi.
@@ -23,7 +25,7 @@
 
 **Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
 
-[Z1, Z4 ve diğer ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
+[Z1, Z4 ve uygulanan diğer ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
 
 ## 3. Ölçüm ortamı
 
@@ -41,8 +43,7 @@
 
 ## 4. Süre ve hızlanma
 
-
-**Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları ölçümler tamamlandığında doldurulacaktır.
+**Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Tek koşuluk süreler, ödevin 1 ısınma ve 5 tekrarın medyanına dayanan resmî performans ölçümleri olarak değerlendirilmedi. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları resmî ölçümler tamamlandığında doldurulacaktır.
 
 **Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
 
@@ -140,6 +141,19 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 
 ## 5. Doğruluk ve geri bulma
 
+**Z3 – Yerel doğrulama.** Yalnızca Z3'ün uygulandığı sürüm, Linux/VMware ortamında GCC 11.4.0 ve Clang 14 ile, `-O3 -march=native -fopenmp -Wall -Wextra` bayrakları kullanılarak derlendi. `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` ile aşağıdaki kontroller her iki derleyicide gerçekleştirildi:
+
+| Veri kümesi | Thread sayıları | Her derleyicide seri referansla uyum |
+|---|---|---|
+| kucuk | 1, 2, 4, 8, 12 | Her koşuda 6/6 yıldız |
+| G1-ffi | 8 | 64/64 yıldız |
+| G2-karisik | 8 | 8/8 yıldız |
+| G3-uzun | 8 | 1/1 yıldız |
+
+Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu kontrol, periyodun göreli farkının veya SR'nin göreli farkının `10⁻⁶` değerinden küçük, SDE'nin mutlak farkının ise `10⁻³` değerinden küçük olmasını gerektirir. Ayrıca kullanıcı tanımlı indirgeme; eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması durumlarında sınandı. Dört veri düzeni, dört dizi uzunluğu ve beş thread sayısı, dört tekrar ile her derleyicide 320 paralel koşuda kontrol edildi; tüm argmax ve toplam kontrolleri geçti. Bu testler, D kümesindeki geri bulma değerlendirmesinin yerine geçmez.
+
+Z3 doğrulama kanıtları: [özel indirgeme test kodu](test/z3_indirgeme.c), [GCC/Clang özel indirgeme test kaydı](sonuc/z3/indirgeme_testleri.log) ve [16 uçtan uca koşunun kaydı](sonuc/z3/dogrulama.log). Özel indirgeme test kaydı derleme/çalıştırma komutlarını, derleyici sürümlerini ve kaynakların SHA-256 değerlerini içerir. Kayıtlardaki süreler yerel doğrulama koşularına aittir.
+
 **Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti. Z2 yerel `dynamic,1` ölçümlerinin tümünde `dogru=1` ve süre pozitiftir.
 
 **Z3 – İndirgeme doğrulaması.** [Test kodu](test/z3_indirgeme.c), üretim dosyası `kod/bls_paralel_z3.c` içindeki karşılaştırıcıyı ve kullanıcı tanımlı indirgemeyi doğrudan kullanır. `make -C kod bls_paralel_z3 test_z3` komutuyla derleme ve test gerçekleştirildi. Eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması sınandı. Dört veri düzeni, dört dizi uzunluğu ve 1, 2, 4, 8, 12 thread ile dörder tekrar olmak üzere toplam 320 paralel koşuda argmax, toplam ve kareler toplamı kontrolleri geçti. Test hedefinde `-UNDEBUG` ile assert kontrolleri etkin tutuldu; `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Bu kontroller, uçtan uca seri referans karşılaştırmasının, D kümesi geri bulma değerlendirmesinin veya performans ölçümlerinin yerine geçmez.
@@ -187,7 +201,7 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-| Yasin Engin (23\*\*\*510) | Z3: toplam ve deterministik argmax indirgemesi | Z3 kaynak kodu, indirgeme testi ve Makefile hedefleri |
+| Yasin Engin (23\*\*\*510) | Z3: toplam ve deterministik argmax indirgemesi | Z3 kaynak kodu, indirgeme testi, Makefile hedefleri ve GCC/Clang ile yerel doğrulama |
 | | | |
 | | | |
 

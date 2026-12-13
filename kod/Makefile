@@ -13,18 +13,6 @@ bls_seri: bls_seri.c $(BENCH)/bench.h
 bls_paralel_z4-1: bls_paralel_z4-1.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
-../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
-	mkdir -p ../.cache/z3
-	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
-
-test_z3: ../.cache/z3/test_indirgeme_gcc
-	OMP_PROC_BIND=close OMP_PLACES=cores $<
-
-bls_paralel: bls_paralel.c $(BENCH)/bench.h
-
-bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
-	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
-
 bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
@@ -74,7 +62,30 @@ test_z4_matrix_d: veri bls_seri bls_paralel_z4_task
 
 bls_paralel_i2: bls_paralel_i2.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
-	
+
+# Yerel deneyler, doğrudan bu çalışma ağacındaki Z4-A kaynağını kullanır.
+Z4_IC_KAYNAK ?= bls_paralel_z4-1.c
+Z4_IC_AYAR = --cc "$(CC)" --kaynak "$(Z4_IC_KAYNAK)"
+Z4_GIRDI ?= G1-ffi G2-karisik G3-uzun
+
+.PHONY: test_z4_ic test_z4_esik test_z4_deney test_z4_kaynak test_z4_tam
+test_z4_ic:
+	$(PY) ../test/z4_ic_esik.py $(Z4_IC_AYAR)
+
+test_z4_esik:
+	$(PY) ../test/z4_ic_esik.py $(Z4_IC_AYAR) --tara --girdi $(Z4_GIRDI)
+
+test_z4_deney:
+	$(PY) ../test/z4_ic_deney.py $(Z4_IC_AYAR) --istatistik
+
+test_z4_kaynak:
+	$(PY) ../test/z4_kaynak.py $(Z4_IC_AYAR)
+
+# Süre ve kaynak ölçümleri aynı anda başlamasın.
+test_z4_tam: test_z4_ic
+	$(PY) ../test/z4_ic_deney.py $(Z4_IC_AYAR) --istatistik --girdi $(Z4_GIRDI)
+	$(PY) ../test/z4_kaynak.py $(Z4_IC_AYAR) --girdi $(Z4_GIRDI)
+
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
 veri: kucuk.lcb G1-ffi.lcb G2-karisik.lcb G3-uzun.lcb D-dogrulama.lcb

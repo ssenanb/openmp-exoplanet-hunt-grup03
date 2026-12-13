@@ -10,6 +10,97 @@ Bu klasördeki testler `kod/bls_seri.c`, `ortak/bench.h` ve Z4 uygulamasını de
 
 Derleme bayrakları ödev kurallarındaki varsayılanlardır: `-O3 -march=native -fopenmp -Wall -Wextra`.
 
+## Z4-A iç içe paralellik ve eşik deneyleri
+
+### Test özeti
+
+Depo kökünden aşağıdaki komutlardan birini çalıştırın. Makefile bu daldaki
+`kod/bls_paralel_z4-1.c` dosyasını kullanır. Dal değiştirmek veya GitHub'dan
+ayrıca kaynak indirmek gerekmez. Python 3, NumPy ve OpenMP destekli bir
+derleyici gerekir. İstatistikler için SciPy de kurulu olmalıdır.
+
+| Komut | Kapsam |
+|---|---|
+| `make -C kod test_z4_ic` | Z3 indirgemesi, eşit maksimumlar, eşik sınırları, periyot sayımı ve seri spektrum uyumu |
+| `make -C kod test_z4_esik` | G1, G2 ve G3 üzerinde sabit `IC_ESIK` seçeneklerinin ayrı taraması |
+| `make -C kod test_z4_deney` | Mini pakette ekip oranı, Z3 eşiği, ekip oluşturma maliyeti, aşırı abonelik ve uyarlanabilir eşik |
+| `make -C kod test_z4_kaynak` | Mini pakette Nested yük dengesi, bariyer beklemesi, Nested ve Task bellek karşılaştırması |
+| `make -C kod test_z4_tam` | Doğrulama, ardından G1–G3 üzerinde beş deney, istatistik ve kaynak ölçümleri. Sabit eşik taraması ayrı çalışır. |
+
+Tek paket için `make -C kod test_z4_tam Z4_GIRDI=G2-karisik` kullanın.
+Derleyiciyi `CC=gcc` veya `CC=clang` ile seçebilirsiniz. Sonuçlar
+`.cache/z4-ic-esik/` altına yazılır. Bu dizin Git tarafından yok sayılır.
+
+### Başka bir daldaki sürümü sınama
+
+[Ayrıntılı deney kılavuzu](z4_ic_esik.md) sınır değerlerini, görev dağılımını,
+spektrum kontrolünü ve ölçüm sonuçlarının nasıl yorumlanacağını açıklar.
+Depo kökünde NumPy kurulu bir Python 3 ortamıyla çalıştırın.
+
+```bash
+git fetch origin sena
+python3 test/z4_ic_esik.py --z3
+python3 test/z4_ic_esik.py
+```
+
+`--z3` yalnızca Sena’nın Z4-A kaynağındaki iç içe indirgemeyi sınar.
+Seçeneksiz komut aynı kontrolleri ve Z4-A sınır testlerini birlikte çalıştırır.
+İki komuttan birini seçmeniz yeterlidir. İkisi de süre ölçümü başlatmaz.
+
+### Z4-A için beş ek deney
+
+En az dört mantıksal işlemciyle depo kökünde çalıştırın.
+
+```bash
+python3 test/z4_ic_deney.py
+```
+
+Bu komut ekip oranlarını, Z3 indirgeme eşiğini, iş parçacığı oluşturma
+maliyetini, aşırı aboneliği ve iş yüküne göre eşik seçimini inceler.
+[Deney kılavuzunun 4. bölümü](z4_ic_esik.md#ek-deneyler) tek deney seçimini,
+G girdilerini ve yerel CSV dosyalarını açıklar.
+
+### Tam veriyle süre, yük dengesi ve bellek
+
+Depo kökünde, OpenMP destekli GCC, Git, make, NumPy ve SciPy ile çalıştırın.
+Önce hızlı kontrol için iki komuttan da `--girdi` ve devamını çıkarabilirsiniz.
+Ölçümleri sırayla çalıştırın. Her komut kendi çıktı dizinini ekrana yazar.
+
+```bash
+python3 test/z4_ic_deney.py --istatistik --girdi G2-karisik G1-ffi G3-uzun
+python3 test/z4_kaynak.py --girdi G2-karisik G1-ffi G3-uzun
+```
+
+- `sure_ham.csv` her ayarda bir ısınma ve beş hesap süresi içerir.
+  `istatistik.csv` ısınmayı dışlar. Medyan, ortalama, örnek standart sapması
+  ve ortalamanın Student t yöntemiyle yaklaşık %95 güven aralığı saniye
+  cinsindendir. CV, standart sapmanın ortalamaya oranının yüzdesidir.
+  Aynı süreçteki beş tekrar bağımsız olmayabilir. Bu aralık küçük farkların
+  anlamlı olduğunu tek başına göstermez. İç zamanlayıcı yalnız hesap çağrısını,
+  `bench.h` medyanı ek zamanlayıcı maliyetini de kapsar.
+- `dis_yuk.csv` Nested dış üyesinin yıldız sayısını, sorumlu olduğu periyotları,
+  yıldız işleme süresini (iç ekip dahil), kendi işlemci süresini ve son bariyerde
+  geçen süreyi verir. `periyot_yuk.csv` yıldız ve ekip üyesine göre fiilen
+  işlenen periyotları gösterir. İç üyeler her yıldız için ayrı yorumlanır.
+  İç ve dış süreler örtüştüğünden toplanmaz. Task için yalnızca periyot
+  blokları izlenir. Ölçülmeyen bekleme ve CPU sütunları boş bırakılır.
+- `dis_denge.csv` ve `ic_denge.csv` aynı ekipte en uzun ve en kısa çalışma
+  süresinin farkını ve en uzun sürenin ortalamaya oranını gösterir.
+  Tanı derlemesi döngünün örtük bariyerini açık bariyerle değiştirir.
+  Bekleme süresine bariyer maliyeti dahildir.
+- `bellek_ham.csv` her ayar için üç ayrı süreçteki tepe RSS ölçümünü
+  KiB cinsinden verir. Linux'ta hesap sonundaki `VmHWM` okunur.
+  `bellek.csv` medyan ve maksimum tepeyi, ayrı tanı koşusundan da periyot
+  tamponlarının toplam ayrılan baytını ve iki malloc çağrısının maliyetini
+  verir. Toplam bayt aynı anda kullanılan RAM'i göstermez.
+  `--bellek-tekrar` süreç sayısını ayarlar.
+
+Varsayılan bütçe dört mantıksal işlemcidir. Bellek testi 1, 2 ve 4 sınırlarını
+ve son sınırdaki 1×4, 2×2, 4×1 dağılımlarını dener. Task tek ekip kullanır.
+Her aday çıktısı seriyle karşılaştırılır. `--dal` ile Nested sürümünü,
+`--task` ile bellek testindeki Task dosyasını seçebilirsiniz. Bunlar yerel
+tanı deneyleridir. Resmî sunucu ölçümlerini ayrıca alın.
+
 ## Hızlı doğrulama
 
 Depo kökünden çalıştırın:

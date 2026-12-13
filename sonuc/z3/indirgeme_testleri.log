@@ -1,0 +1,24 @@
+Z3 özel indirgeme doğrulaması; çalışma dizini: proje kökü
+Kaynak dosyaların SHA-256 değerleri:
+e40dc834ef9db75526d0174e9a0a10412b8a011e755a11b9a337d248313f441e  kod/bls_paralel.c
+ca32279277ea69f6d14c242a54e6780a2077672704a7b5798038770f0b66f54c  test/z3_indirgeme.c
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Komut: gcc -O3 -march=native -fopenmp -Wall -Wextra -Iortak test/z3_indirgeme.c -o .cache/z3/test_indirgeme_gcc -lm
+In file included from test/z3_indirgeme.c:11:
+test/../kod/bls_paralel.c: In function ‘bls_program_main’:
+test/../kod/bls_paralel.c:457:15: warning: argument 1 range [18446744071562067968, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+  457 |     Aday *c = calloc(m, sizeof *c);
+      |               ^~~~~~~~~~~~~~~~~~~~
+In file included from test/../kod/bls_paralel.c:24,
+                 from test/z3_indirgeme.c:11:
+/usr/include/stdlib.h:543:14: note: in a call to allocation function ‘calloc’ declared here
+  543 | extern void *calloc (size_t __nmemb, size_t __size)
+      |              ^~~~~~
+Çalıştırma: OMP_PROC_BIND=close OMP_PLACES=cores .cache/z3/test_indirgeme_gcc
+Z3: eşitlik, negatif değerler, tek eleman, boş thread parçaları ve toplam kontrolleri geçti.
+Doğrulanan paralel koşu: 320
+Ubuntu clang version 14.0.0-1ubuntu1.1
+Komut: clang -O3 -march=native -fopenmp -Wall -Wextra -Iortak test/z3_indirgeme.c -o .cache/z3/test_indirgeme_clang -lm
+Çalıştırma: OMP_PROC_BIND=close OMP_PLACES=cores .cache/z3/test_indirgeme_clang
+Z3: eşitlik, negatif değerler, tek eleman, boş thread parçaları ve toplam kontrolleri geçti.
+Doğrulanan paralel koşu: 320
