@@ -52,23 +52,24 @@ def main():
     ncpu = os.cpu_count() or 1
     threads = sorted(set(args.threads or [1, min(2, ncpu), min(4, ncpu), min(8, ncpu)]))
     threads = [p for p in threads if p > 0]
-    data_dir = ROOT / "veri/sentetik"
-    if not all((data_dir / f).is_file() for f in ("kucuk.lcb", "G1-ffi.lcb", "G2-karisik.lcb", "G3-uzun.lcb")):
-        subprocess.run(["make", "-C", str(ROOT / "kod"), "veri_z4_hizli"], check=True)
-    # Eski Makefile düzeninde make veri dosyaları kod/ altında üretilebilir.
-    if not (data_dir / "kucuk.lcb").is_file():
-        data_dir = ROOT / "kod"
-    datasets = {
-        "kucuk": (data_dir / "kucuk.lcb", threads),
-        "G1-ffi": (data_dir / "G1-ffi.lcb", threads),
-        "G2-karisik": (data_dir / "G2-karisik.lcb", threads),
-        "G3-uzun": (data_dir / "G3-uzun.lcb", threads),
-    }
+    requested = {name: threads for name in ("kucuk", "G1-ffi", "G2-karisik", "G3-uzun")}
     if args.d or args.d_tam:
-        datasets["D-dogrulama"] = (data_dir / "D-dogrulama.lcb",
-                                    [1, 2, 4, 8, 12] if args.d_tam else [1, 4])
-    if args.real:
-        real_path = args.real.resolve()
+        requested["D-dogrulama"] = [1, 2, 4, 8, 12] if args.d_tam else [1, 4]
+    real_path = args.real.resolve() if args.real else None
+    if real_path:
+        if real_path.stem in requested:
+            parser.error("gerçek paketin adı sentetik paketlerden farklı olmalı")
+        if not real_path.is_file():
+            parser.error(f"veri paketi bulunamadı {real_path}")
+    datasets = {}
+    for name, counts in requested.items():
+        local = ROOT / "veri/sentetik" / f"{name}.lcb"
+        built = ROOT / "kod" / local.name
+        data = local if local.is_file() else built
+        if not data.is_file():
+            subprocess.run(["make", "-C", str(data.parent), data.name], check=True)
+        datasets[name] = (data, counts)
+    if real_path:
         datasets[real_path.stem] = (real_path, threads)
     outdir = ROOT / ".cache/z4-task/matrisi"
     outdir.mkdir(parents=True, exist_ok=True)
@@ -83,11 +84,9 @@ def main():
     with report.with_suffix(".log").open("w", encoding="utf-8") as log:
         for name, (data, threads) in datasets.items():
             if not data.is_file():
-                log.write(f"ATLANDI {name}: {data} yok\n")
-                continue
+                raise FileNotFoundError(data)
             reference = outdir / f"{name}_seri.csv"
-            if not reference.exists():
-                run([serial, "-i", data, "-o", reference], dict(env, OMP_NUM_THREADS="1"), log)
+            run([serial, "-i", data, "-o", reference], dict(env, OMP_NUM_THREADS="1"), log)
             for thread in threads:
                 candidate = outdir / f"{name}_p{thread}.csv"
                 output = run([task, "-i", data, "-o", candidate, "--ref", reference],

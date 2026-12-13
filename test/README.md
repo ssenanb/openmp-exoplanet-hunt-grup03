@@ -1,4 +1,4 @@
-# Z4 testleri ve ölçümleri
+# Z4 ve İ3 testleri
 
 Bu klasördeki testler `kod/bls_seri.c`, `ortak/bench.h` ve Z4 uygulamasını değiştirmez. Üretilen `.lcb`, çalıştırılabilir dosya, CSV ve log dosyaları `.gitignore` kapsamındadır.
 
@@ -9,6 +9,24 @@ Bu klasördeki testler `kod/bls_seri.c`, `ortak/bench.h` ve Z4 uygulamasını de
 - Linux, WSL2 veya macOS üzerinde `make`
 
 Derleme bayrakları ödev kurallarındaki varsayılanlardır: `-O3 -march=native -fopenmp -Wall -Wextra`.
+
+## İ3 önceden binleme
+
+Depo kökünden `make -C kod test_i3` ile dört yıldızlık hızlı kontrolü çalıştırın.
+Bu kontrolde üst periyot 0,8 gündür. Tablo 7 için 240 yıldızlı D paketini
+varsayılan periyot aralığıyla çalıştırın. Aşağıdaki örnekteki 4 yerine
+ölçüm makinesinin fiziksel çekirdek sayısını verin.
+
+```bash
+make -C kod test_i3_d I3_P=4
+```
+
+Binlemesiz Task seri referansla denetlenir. Aynı ekipte `--onbin 10` ile
+süre ve geri bulma tekrar ölçülür. Her iki süre de bir ısınma sonrası beş
+tekrarın medyanıdır. `.cache/i3/` altındaki `tablo7.csv` S/N gruplarını,
+geri bulmayı ve yanlış alarmları, `fark.csv` süre kazancını ve yüzde puan
+farkını verir. Binlemeli koşunun ham `dogru` alanı seri uyum kanıtı
+sayılmaz. İ3 kazancı aynı paralel uygulamada binlemenin etkisidir.
 
 ## Z4-A iç içe paralellik ve eşik deneyleri
 
@@ -156,17 +174,15 @@ Bu deney doğruluk ve görev maliyetini karşılaştırır; resmî hızlanma tab
 
 ## Resmî performans ölçümü
 
-Önce grup deposundaki Z1 ve Z2 dallarını alın:
+Ölçüm betiği çalışma ağacındaki Z1, Z2 ve teslim kaynaklarını kullanır.
 
 ```bash
-git fetch origin sena z2-ic-paralellik
-make -C kod veri_z4_hizli
 python3 test/resmi_olcum.py --threads 1 2 4 8 12
 ```
 
 Script seri, Z1, Z2 ve Z4 sürümlerini G1, G2 ve G3’te ortak `bench.h` ile ölçer. Her koşulda 1 ısınma, 5 tekrar ve medyan kullanılır; `dogru=1` olmayan sonuçlar geçersizdir. Resmî sunucu ölçümleri ödevdeki iş kuyruğu kuralına göre alınmalıdır.
 
-Sonuçlar `sonuc/z4-task/resmi_olcumler.csv`, ayrıntılı kayıt `resmi_olcumler.log` dosyasına yazılır. Hızlanma ve verimlilik:
+Kontroller geçince sonuçlar `sonuc/olcumler.csv` ve `sonuc/olcumler.log` dosyalarına yazılır. `--output` ile başka bir çıktı yolu verilebilir.
 
 ```text
 S = T_seri / T_paralel
