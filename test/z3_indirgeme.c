@@ -8,7 +8,7 @@
  * assert kontrollerinin çalışması için -DNDEBUG kullanılmamalıdır.
  */
 #define main bls_program_main
-#include "../kod/bls_paralel.c"
+#include "../kod/bls_paralel_z3.c"
 #undef main
 #include <assert.h>
 
