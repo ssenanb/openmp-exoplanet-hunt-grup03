@@ -26,7 +26,7 @@
 #include "bench.h"
 
 #ifndef YONTEM_ADI
-#define YONTEM_ADI "i2"
+#define YONTEM_ADI "seri"
 #endif
 
 #ifdef LPT_SIRALA
