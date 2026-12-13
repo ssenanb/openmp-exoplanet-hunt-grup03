@@ -4,8 +4,8 @@
 
 | Alan | Değer |
 |---|---|
-| Grup | NN |
-| Sözcü öğrenci no | 23\*\*\*490 biçiminde |
+| Grup | 03 |
+| Sözcü öğrenci no | 23\*\*\*491 biçiminde |
 | Depo | https://github.com/kullanici/openmp-exoplanet-hunt-grupNN |
 | Gerçek veri | Sektör 61, `grupNN.lcb` |
 
@@ -72,22 +72,19 @@
 | P_fiz = 14 | | 5.484 | 5.614 | | |
 | P_mant = 20| | 12.277 | 6.317 | | |
 
-**Tablo 2.3. Süre (s), girdi: ______ , derleyici: ______** (G3)
+**Tablo 2.3. Süre (s): T_seri = 10.259, girdi: G3-uzun.lcb , derleyici: gcc-13.3** (G3)
 
 **Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları ölçümler tamamlandığında doldurulacaktır.
 
-**Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
-
-
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 4 | | | | | |
-| 8 | | | | | |
-| 16 | | | | | |
-| P_fiz = | | | | | |
-| P_mant = | | | | | |
+| 1 | 10.259 | 9.856 | 9.031 | | |
+| 2 | | 9.861 | 9.905 | | |
+| 4 | | 9.863 | 9.807 | | |
+| 8 | | 9.809 | 9.958 | | |
+| 16 | | 9.863 | 11.000| | |
+| P_fiz = 14 | | 9.816 | 12.061 | | |
+| P_mant = 20 | | 9.866| 11.027 | | |
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
@@ -95,7 +92,7 @@
 |---|---|---|---|---|---|---|
 | G1-ffi | 7.79 | 0.56 | | | | |
 | G2-karisik | 1.64 | 0.12 | | | | |
-| G3-uzun | | | | | | |
+| G3-uzun | 0.85 | 0.06| | | | |
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -123,6 +120,11 @@
 | Dış, `guided` | 0.887 | 6.675 | |
 | Dış, LPT + `dynamic,1` (İ2) | | | |
 | İç, chunk = 1 | 2.666 | 4.124 | 2.217 |
+| Dış, `static` | 0.905 | 5.484 | 9.816 |
+| Dış, `dynamic,1` | 0.788 | 5.614 | 12.061 |
+| Dış, `guided` | 0.887 | 6.675 | 11.410 |
+| Dış, LPT + `dynamic,1` (İ2) | 1.473 | 10.208 | 11.206 |
+| İç, chunk = ____ | | | |
 | İç içe / task + taskloop (Z4) | | | |
 | İç + `simd` (İ1) | 1.139 | 3.110 | 1.604 |
 
