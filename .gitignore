@@ -1,19 +1,60 @@
-# Üretilen ve indirilen veriler depoya konmaz
+# Yerel veri paketleri ve yeniden üretilebilen referans dosyaları
+/veri/
+/sonuc/referans/
 *.lcb
 *.lcb.atlanan.txt
 *_gercek.csv
 *_toi.csv
 *_seri.csv
-kod/bls_seri
-kod/bls_paralel
-kod/bls_paralel_z2
-kod/bls_paralel_i1
-kod/bls_paralel_i4
-kod/bls_paralel_z3
-kod/bls_paralel_z4_task
-/.cache/
-mast_onbellek/
-__pycache__/
 toi.csv
 grup*_tic.txt
-katalog_*.csv
+mast_onbellek/
+
+# Derlenmiş programlar ve derleme ara dosyaları
+/bin/
+/kod/bls_seri
+/kod/bls_paralel
+/kod/bls_paralel_z1
+/kod/bls_paralel_z2
+/kod/bls_paralel_i1
+/kod/bls_paralel_i2
+/kod/bls_paralel_i4
+/kod/bls_paralel_z3
+/kod/bls_paralel_z4-1
+/kod/bls_paralel_z4_task
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# Python sanal ortamları ve önbellekleri
+/.cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Geçici günlükler; sonuc/ altındaki doğrulama kanıtları takip edilir
+*.log
+!/sonuc/**/*.log
+
+# Z3 ve Z4 ham sonuçları yerel kalır; Z4 yönergesi takip edilir
+/sonuc/z3/
+/sonuc/z4-task/*
+!/sonuc/z4-task/README.md
+
+# Yardımcı araçların ürettiği geçici kataloglar
+/kod/katalog_*.csv
+/katalog_*.csv
+# sonuc/ altındaki ölçüm ve aday CSV'leri takip edilebilir
+
+# Editör ve işletim sistemi dosyaları
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

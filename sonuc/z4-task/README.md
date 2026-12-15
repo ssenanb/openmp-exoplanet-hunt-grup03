@@ -47,7 +47,7 @@ python3 test/z4_blok.py --girdi GIRDI --ref REFERANS --thread 4 --sonuc sonuc/z4
 | TIC757030 | 5 | 1/1 yıldız, tüm thread sayılarında uyumlu |
 | D-dogrulama | 2 | 240/240 yıldız, 1 ve 4 thread’de uyumlu |
 
-Toplam sonuç [CSV](dogruluk_matrisi.csv), komut ve program çıktıları [log](dogruluk_matrisi.log) dosyasındadır. D kümesinde seri referans 220,760 s, Z4 task sürümü p=1’de 219,587 s ve p=4’te 71,527 s ölçülmüştür; bunlar aynı makinedeki tek koşu süreleridir ve resmî hızlanma tablosu yerine geçmez.
+Test betiği sonuçları yerel `.cache/z4-task/dogruluk_matrisi.csv` ve komut çıktılarını aynı dizindeki `dogruluk_matrisi.log` dosyasına yazar. D kümesindeki yerel tek koşu süreleri seri referansta 220,760 s, Z4 Task sürümünde p=1 için 219,587 s ve p=4 için 71,527 s oldu.
 
 ## Başka bilgisayarda çalıştırma
 
