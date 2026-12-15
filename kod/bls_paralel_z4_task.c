@@ -32,7 +32,7 @@
 
 /* Blok boyutu deneyde -DZ4_BLOK_BOYU=N ile değiştirilebilir. */
 #ifndef Z4_BLOK_BOYU
-#define Z4_BLOK_BOYU 256
+#define Z4_BLOK_BOYU 512
 #endif
 #if Z4_BLOK_BOYU < 1
 #error "Z4_BLOK_BOYU pozitif olmalidir"
