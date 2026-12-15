@@ -140,12 +140,11 @@
 | Dış, `static` | 0.905 | 5.484 | |
 | Dış, `dynamic,1` | 0.788 | 5.614 | |
 | Dış, `guided` | 0.887 | 6.675 | |
-| Dış, LPT + `dynamic,1` (İ2) | | | |
+| Dış, LPT + `dynamic,1` (İ2) | 1.473 | 10.208 | 11.206 |
 | İç, chunk = 1 | 2.666 | 4.124 | 2.217 |
 | Dış, `static` | 0.905 | 5.484 | 9.816 |
 | Dış, `dynamic,1` | 0.788 | 5.614 | 12.061 |
 | Dış, `guided` | 0.887 | 6.675 | 11.410 |
-| Dış, LPT + `dynamic,1` (İ2) | 1.473 | 10.208 | 11.206 |
 | İç, chunk = ____ | | | |
 | İç içe / task + taskloop (Z4) | | | |
 | İç + `simd` (İ1) | 1.139 | 3.110 | 1.604 |
@@ -233,7 +232,6 @@ Z3 doğrulama kanıtları: [özel indirgeme test kodu](test/z3_indirgeme.c), [GC
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-<<<<<<< HEAD
 | Yasin Engin (23\*\*\*510) | Z3 toplam ve deterministik argmax indirgemesi, İ3 önceden binleme | Z3 kaynak kodu ve indirgeme testi, Makefile hedefleri, GCC/Clang ile yerel doğrulama, İ3 süre ve geri bulma karşılaştırması |
 | | | |
 | Yasin Engin (23\*\*\*510) | Z3: toplam ve deterministik argmax indirgemesi | Z3 kaynak kodu, indirgeme testi ve Makefile hedefleri |
