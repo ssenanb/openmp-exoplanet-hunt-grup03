@@ -205,7 +205,7 @@ Z3 doğrulama kanıtları: [özel indirgeme test kodu](test/z3_indirgeme.c), [GC
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-| Yasin Engin (23\*\*\*510) | Z3 toplam ve deterministik argmax indirgemesi, İ3 önceden binleme | Z3 kaynak kodu ve indirgeme testi, Makefile hedefleri, GCC/Clang ile yerel doğrulama, İ3 süre ve geri bulma karşılaştırması |
+| Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 sonuçlarını GCC ve Clang ile seri sürüme karşı sınadım. Testleri Makefile üzerinden çalıştırılabilir hâle getirdim. Z4-B’de farklı periyot blok boyutlarını denedim ve görev tabanlı sürümü iç içe paralel sürümle karşılaştırdım. İ3’te binlemenin çalışma süresine ve D kümesindeki gezegenleri geri bulma oranına etkisini ölçtüm. |
 | | | |
 | | | |
 
@@ -213,6 +213,6 @@ Z3 doğrulama kanıtları: [özel indirgeme test kodu](test/z3_indirgeme.c), [GC
 
 **Z2, İ1 ve İ4.** Ödevdeki `kod/bls_seri.c` temel alındı. Z2 periyot döngüsü, SIMD taraması, paralel detrend ve bu deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
-**Z3.** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. `test/z3_indirgeme.c` testinin, Makefile'daki Z3 hedeflerinin ve bu raporun Z3 açıklamalarının hazırlanmasında OpenAI Codex desteği kullanıldı.
+**Z3, Z4-B ve İ3 (Yasin Engin).** Bu üç çalışmada ödevle verilen `kod/bls_seri.c` dosyasını temel aldım. Paralel kodu yazarken, testleri hazırlarken ve test sonuçlarını yorumlarken OpenAI Codex’ten destek aldım.
 
 [Diğer grup üyelerinin hazır kod ve yapay zekâ kullanım beyanları buraya eklenecektir.]
