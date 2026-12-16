@@ -14,23 +14,24 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 ## 2. Paralelleştirme stratejisi
 
-**Z1 – Dış yıldız döngüsünün paralelleştirilmesi.** `kod/bls_paralel_z1.c` içindeki `hepsini_isle()` fonksiyonunun yıldız döngüsü `parallel for` ile paralelleştirildi. `static`, `dynamic,1` ve `guided` zamanlama türleri G1, G2 ve G3 üzerinde karşılaştırıldı.
+**Z1 – Dış yıldız döngüsünün paralelleştirilmesi:** `kod/bls_paralel_z1.c` içindeki `hepsini_isle`fonksiyonunun içindeki yıldız döngüsü `#pragma omp parallel for` ile paralelleştirildi. static, dynamic,1 ve guided schedule türleri G1, G2 ve G3 veri setleri üzerinde karşılaştırıldı. 
 
 **Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
 
 **Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
 
-**Z4-A – İç içe paralellik ile birleşik strateji.** Z1’in dış yıldız paralelliği, Z2’nin iç periyot paralelliği ve Z3’ün indirgemesi `kod/bls_paralel_z4-1.c` içinde birleştirildi. `omp_set_max_active_levels(2)` ile etkin paralellik seviyesi ikiyle sınırlandı; yıldız ve periyot döngülerinde `parallel for` kullanıldı. Bu uygulama, görev tabanlı Z4-B’den ayrı bir yaklaşımdır.
+**Z4-A – İç içe paralellik ile birleşik strateji.** G1'de dış yıldız paralelliğinin, G3'te ise iç periyot paralelliğinin öne çıkması ve G2'deki heterojen iş dağılımı dikkate alınarak Z1 (dış döngü), Z2 (iç periyot döngüsü) ve Z3 (indirgeme) adımları `kod/bls_paralel_z4-1.c` içinde birleştirildi. İç içe paralellik için `omp_set_max_active_levels(2)` kullanılarak en fazla iki aktif seviye sınırlandırıldı ve parallel for yapısı seçildi. Böylece hem çok yıldızlı (G1) hem uzun eğrili (G3) hem de dengesiz (G2) girdilerde aşırı abonelik kontrol altında tutularak tek bir ortak strateji kurgulandı.
 
 **Z4-B – Görev tabanlı arama.** Tek bir OpenMP ekibi bütün yıldızları işler. Ekipten bir iş parçacığı (`single`) her yıldız için bir görev (`task`) oluşturur. Her yıldızın periyotları en çok 512 denemelik bloklara ayrılır. `taskloop grainsize(1)` her bloğu ayrı bir görev olarak aynı ekibe verir. Böylece G3’te tek yıldız varken de birden fazla iş parçacığı periyot taramasına katılabilir. Her blok kendi tamponunu kullanır ve puanlarını spektrumun kendisine ayrılan indekslerine yazar. Bütün bloklar bitince spektrum düzeltilir. Son indirgemede eşit puanlı periyotlardan küçük indeksli olan seçilir.
 
 **İ1 – Z2 üzerinde SIMD.** Önce her noktanın faz kutusu `omp simd` ile hesaplandı. Aynı kutuya düşen noktaların toplamı ayrı bir döngüde sırayla güncellendi. Kutu taramasında geçersiz pencerelere sıfır puan verildi ve en yüksek puan `reduction(max:en)` ile bulundu. Kazanan periyodun başlangıç kutusu ve süresi seri sürümün karşılaştırma sırasıyla belirlendi.
 
-**İ2 – Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım.** `kod/bls_paralel_i2.c` içindeki `hepsini_isle()` fonksiyonunda her yıldız için `n × T` tahmini maliyeti hesaplandı. Özgün veri dizileri değiştirilmeden indeksler `qsort` ile azalan maliyete göre sıralandı. Yıldız döngüsü `parallel for schedule(dynamic,1)` ile çalıştırılarak yüksek maliyetli yıldızların erken dağıtılması sağlandı; sonuçlar `dynamic,1` taban çizgisiyle karşılaştırıldı.
+**İ2 – Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım.** Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım:** `kod/bls_paralel_i2.c` içindeki `hepsini_isle` fonksiyonunda her yıldız için `n x T` tahmini maliyeti hesaplandı ve orijinal veri dizileri korunarak indeks dizisi üzerinden `qsort` ile azalan sırada (LPT) sıralandı. Yıldız döngüsü `#pragma omp parallel for schedule(dynamic, 1)` ile paralelleştirilerek en maliyetli yıldızların erken başlatılması sağlandı ve elde edilen süreler `dynamic,1` dağıtımıyla karşılaştırıldı.
 
 **İ3 – Önceden binleme.** `kod/bls_paralel_z4_task.c` içindeki `--onbin 10` seçeneğiyle eğilim giderildikten sonra 10 dakikalık aralıklardaki zaman ve akı değerlerinin ortalaması alındı. Böylece özellikle 2 dakikalık ışık eğrilerinde BLS taramasına giren nokta sayısı azaldı. Binlemenin etkisini ayırmak için aynı Task sürümü ve aynı iş parçacığı sayısıyla iki koşul karşılaştırıldı. Seri referans kontrolü yalnızca binleme kapalıyken yapıldı.
 
 **İ4 – Z2 üzerinde paralel detrend.** Her thread, ardışık bir zaman aralığının kayan medyanlarını kendi tamponu ve pencere sınırlarıyla hesapladı. Sonuçlar özgün indekslerine yazıldı. Tüm thread’ler bitince geçerli noktalar zaman sırasına göre sıkıştırıldı.
+
 ## 3. Ölçüm ortamı
 
 **Tablo 1. Ölçüm ortamı**
@@ -60,10 +61,8 @@ Ayrı bir deneyde bu sürümü, her girdi için denenen iç içe paralellik ayar
 
 Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te iki yöntem birbirine yakındı ve önde olan yöntem turlar arasında değişti. Deney kayıtları sırasıyla `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
 
-**Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
 
-
-**Tablo 2.1. Süre (s): T_seri = 6.139, girdi: G1-ffi.lcb , derleyici: gcc-13.3** (G1)
+**Tablo 2.1. Süre (s): T_seri = 9.994, girdi: G1-ffi.lcb , derleyici: gcc-13.3** 
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
@@ -77,10 +76,10 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
 
-**Tablo 2.1** incelendiğinde, yıldız sayısı yeterli ve iş yükleri dengeli olduğu için dış döngü çekirdekleri verimli besler. Bu nedenle p arttıkça süre düzenli düşmektedir. Ancak p=20 `static`'te sürenin 2.557 s'ye çıkması, yüksek iş parçacığı sayısında eşit statik bloklamanın zamanlama ve çekişme yükünü artırmasından kaynaklandığı düşünülmektedir.
+**Tablo 2.1** incelendiğinde, tüm stratejiler `P_fiz = 8` seviyesine kadar belirgin hızlanma sağlarken `P_mant = 16`'da kazanım doyuma ulaşmaktadır. Dengeli iş yükü nedeniyle en iyi sonuçlar dış paralellikte (static 1.867 s, dynamic,1 1.879 s) elde edilmiş; periyot düzeyindeki iç paralellik ise tekrarlı paralel bölge ve indirgeme ek yükü yüzünden en yavaş yöntem olmuştur. Son strateji (Z4), G1 üzerinde dış paralelliğe oldukça yakın bir performans  sergilemiştir.
 
 
-**Tablo 2.2. Süre (s): T_seri = 9.225, girdi: G2-karisik.lcb, derleyici: gcc-13.3** (G2)
+**Tablo 2.2. Süre (s): T_seri = 18.804, girdi: G2-karisik.lcb, derleyici: gcc-13.3** 
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
@@ -94,10 +93,10 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
 
-**Tablo 2.2** incelendiğinde, ağır ve hafif yıldızların birlikte bulunması iş yükünü dengesizleştirmektedir. Bu yüzden `dynamic,1` çoğu seviyede daha hızlıdır. `static` dağıtımda ağır işlerin aynı bloğa yığılması ve artan thread ek yükü süreyi 12.277 s'ye çıkararak seri sürenin altına düşürür.
+**Tablo 2.2** incelendiğinde, ağır ve hafif yıldızların bir arada bulunduğu bu veri setinde dış paralellik `P_fiz = 8` sonrasında doyuma ulaşıp yavaşlamaktadır. Periyot düzeyindeki iç paralellik uzun yıldızları bölerek süreyi `P_mant = 16`'da 3.844 s'ye indirirken, en iyi performans dış ve iç paralelliği birlikte kullanan son strateji (Z4) ile elde edilmiştir.
 
 
-**Tablo 2.3. Süre (s): T_seri = 10.259, girdi: G3-uzun.lcb , derleyici: gcc-13.3** (G3)
+**Tablo 2.3. Süre (s): T_seri = 11.124, girdi: G3-uzun.lcb , derleyici: gcc-13.3** 
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
@@ -111,7 +110,7 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
 
-**Tablo 2.3** incelendiğinde, az sayıda çok uzun zaman tabanlı yıldız bulunması dış paralelliğin çekirdekleri dolduramamasına yol açmaktadır. Bu nedenle süre tüm p değerlerinde 9.031–12.061 s bandında kalarak neredeyse hiç iyileşmemektedir. p=14 `dynamic,1`'de sürenin 12.061 s'ye çıkması, paralellik kazancı üretmeyen iş yüküne dinamik zamanlama ek yükünün binmesinden kaynaklandığı ve uzun eğrilerde iç paralelliğin (Z2/Z4) gereğini gösterdiğini düşünüdürmektedir.
+**Tablo 2.3** incelendiğinde, az sayıda fakat aşırı uzun ışık eğrisinden oluşan bu veri setinde dış paralellik çekirdekleri besleyemediği için ölçeklenememektedir (`P_mant = 16`'da `static 15.435 s`, `dynamic,1 11.343 s`). Buna karşın periyot düzeyindeki iç paralellik uzun taramaları parçalayarak süreyi`P_mant = 16`'da 1.932 s'ye çekerken, en yüksek hızlanma son strateji (Z4) ile elde edilmiştir.
 
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
@@ -124,7 +123,7 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo3_hizlanma_verim.csv)
 
-**Tablo 3** incelendiğinde, fiziksel çekirdek sayısında dış dinamik zamanlama `G1-ffi`'de güçlü hızlanma ($S = 7.79$, $E = 0.56$) üretirken, `G2-karisik`'te iş yükü dengesizliği kazancı sınırlamakta ($S = 1.64$, $E = 0.12$), `G3-uzun`'da ise paralellik kazancı sağlamayarak ($S = 0.85$, $E = 0.06$) iç paralelliğe geçiş ihtiyacı olduğunu göstermektedir. 
+**Tablo 3** incelendiğinde, `G1-ffi` girdisinde dengeli iş yükü sayesinde dış dinamik paralellik ($S = 5.061$, $E = 0.633$) ve son strateji ($S = 4.717$, $E = 0.590$) öne çıkarken, `G2-karisik` ($S = 4.639$, $E = 0.580$) ve `G3-uzun` ($S = 4.779$, $E = 0.597$) girdilerinde dış paralellik iş yükü dengesizliği veya yetersiz dış paralellik nedeniyle doyuma ulaşmakta, iç paralellik ve son strateji kazancı taşımaktadır. Tüm girdilerde verimliliğin ~0.58–0.63 bandında sınırlanması ise senkronizasyon/bariyer ek yükü, önbellek çekişmesi ve kritik iş süresi kaynaklı olduğu düşünülmektedir.   
 
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
@@ -144,9 +143,10 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | 2 | 0.2264 | 0.1456 | -0.1504 |
 | 4 | 0.1392 | 0.0716 | 0.0640 |
 | 8 | 0.1035 | 0.0939 | 0.0618 |
-| P_fiz | 0.1035 | 0.0939 | 0.0618 |
+| P_fiz = 8 | 0.1035 | 0.0939 | 0.0618 |
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo5_karp_flatt.csv)
+
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
@@ -157,10 +157,6 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | Dış, `guided` | 2.001 | 10.821 | 7.348 |
 | Dış, LPT + `dynamic,1` (İ2) | 2.490 | 11.118 | 17.023 |
 | İç, chunk = 1 | 2.577 | 4.414 | 2.304 |
-| Dış, `static` | 1.969 | 8.427 | 10.359 |
-| Dış, `dynamic,1` | 1.975 | 8.719 | 10.139 |
-| Dış, `guided` | 2.001 | 10.821 | 7.348 |
-| İç, chunk = ____ | 2.577 | 4.414 | 2.304 |
 | İç içe / task + taskloop (Z4) | 2.101 | 3.692 | 1.898 |
 | İç + `simd` (İ1) | 1.060 | 3.190 | 1.735 |
 
@@ -179,9 +175,8 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 **Tablo 3** incelendiğinde, `G1-ffi` girdisinde dengeli ve çok sayıda yıldız bulunması nedeniyle `dynamic,1` en iyi sonucu verirken `G2-karisik` `static` ve `dynamic,1` yakın seyretmiştir. `guided` büyük blok başlangıçları yüzünden geride kalmıştır. `G3-uzun`'da ise az sayıdaki uzun yıldız dış paralelliği doyuramadığından `static` en hızlı seçenek olmuştur. Tüm girdilerde `LPT + dynamic,1` sıralama maliyeti ve ağır yıldızların eşzamanlı bellek çekişmesi nedeniyle `dynamic,1`'in gerisinde kalmıştır.
 
 
-**İ5 – Donanım ve İş Parçacığı Yerleştirme Değerlendirmesi:** test makinesindeki $P_{\text{fiz}} = 14$ fiziksel ve $P_{\text{mant}} = 20$ mantıksal çekirdek yapısı (6 P-core/12 thread + 8 E-core hibrit mimari), zamanlama stratejilerinin davranışını doğrudan etkilemektedir. `OMP_PLACES=cores` iş parçacıklarını fiziksel çekirdeklere ayırarak çekirdek içi kaynak çekişmesini önlerken, threads seçeneği P-core üzerindeki mantıksal iş parçacıklarının aynı yürütme birimlerini paylaşmasına yol açar. `OMP_PROC_BIND=close` önbellek yerelliğini korurken, spread iş parçacıklarını çekirdek kümelerine yayarak düşük p değerlerinde dahi bazı iş parçacıklarının yavaş E-core'lara düşmesine neden olabilir. P-core ve E-core arasındaki bu hız farkı nedeniyle schedule(static) eşit iş bölümü yaptığında hızlı P-core'lar bariyerde yavaş E-core'ları bekler (p=20 static koşularında G1 için 2.557 s, G2 için 12.277 s sıçraması); schedule(dynamic, 1) ise işi boşalan çekirdeğe dinamik atayarak hızlı P-core'ların daha fazla iş üstlenmesini sağlar ve çekirdek hızı asimetrisini dengeler (0.689 s ve 6.317 s).
+**İ5 – Donanım ve İş Parçacığı Yerleştirme Değerlendirmesi.**  Ana test bilgisayarında bu yapı yer almasa da ekip üyelerinden birinin yerel makinesinde yapılan ek denemelerde gözlemlenen $P_{\text{fiz}} = 14$ $P_{\text{fiz}} = 14$ fiziksel ve $P_{\text{mant}} = 20$ mantıksal çekirdek yapısı (6 P-core/12 thread + 8 E-core hibrit mimari), zamanlama stratejilerinin davranışını doğrudan etkilemektedir. `OMP_PLACES=cores` iş parçacıklarını fiziksel çekirdeklere ayırarak çekirdek içi kaynak çekişmesini önlerken, threads seçeneği P-core üzerindeki mantıksal iş parçacıklarının aynı yürütme birimlerini paylaşmasına yol açar. `OMP_PROC_BIND=close` önbellek yerelliğini korurken, spread iş parçacıklarını çekirdek kümelerine yayarak düşük p değerlerinde dahi bazı iş parçacıklarının yavaş E-core'lara düşmesine neden olabilir. P-core ve E-core arasındaki bu hız farkı nedeniyle schedule(static) eşit iş bölümü yaptığında hızlı P-core'lar bariyerde yavaş E-core'ları bekler (p=20 static koşularında G1 için 2.557 s, G2 için 12.277 s sıçraması); schedule(dynamic, 1) ise işi boşalan çekirdeğe dinamik atayarak hızlı P-core'ların daha fazla iş üstlenmesini sağlar ve çekirdek hızı asimetrisini dengeler (0.689 s ve 6.317 s).
 
-[Tabloların yorumu: hızlanmanın nerede doygunluğa ulaştığı, Karp–Flatt e değerinin p ile nasıl değiştiği ve bunun nedeni.]
 
 ## 5. Doğruluk ve geri bulma
 
@@ -239,11 +234,16 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 | 238785348 | 12,28072 | 14.334,7 | 9,7046 | | | |
 | 386262459 | 2,66701 | 13.118,6 | 8,8873 | | | |
 
-[Dilimde öne çıkan adaylar ve inceleme formlarındaki kararların gerekçesi.]
+Gerçek veri ve öne çıkan aday değerlendirmesi yapıldığında, Grup 03 / Sektör 61 gerçek veri diliminde analiz p = P_fiz ayarında 126,447 s sürmüş; 30 bilinen TOI'nin 24'ü (%80) geri bulunarak sentetik provadaki yüksek duyarlılık gerçek veride de korunmuştur. Tespit edilen 91 güçlü aday içinden 53'ü `yanlis_pozitif_adayi`, 18'i `incelenecek` olarak sınıflandırılmıştır. İnceleme formlarında öne çıkan iki aday:
+
+* **TIC 238785348 (P = 12,28072 g, derinlik 14.334,7 ppm, SDE = 9,7046)**: Yüksek SDE ve belirgin geçiş derinliği nedeniyle güçlü bir sinyal sunmaktadır ancak ~%1,4'lük derinlik büyük bir gölgeleyiciye/yıldız çiftine de işaret edebileceğinden kesin gezegen kararı öncesinde inceleme formundaki ek bayrak ve şekil kontrolleri dikkate alınmalıdır.
+
+* **TIC 386262459 (P = 2,66701 g, derinlik 13.118,6 ppm, SDE = 8,8873)**: Kısa periyotlu ve yüksek derinlikli düzenli bir sinyal üretmektedir. Benzer şekilde geçiş profili ve gürültü/ikincil tutulma bayrakları üzerinden yanlış pozitif olasılığı değerlendirilerek nihai karar gerekçelendirilmiştir.
+
 
 ## 7. Tartışma
 
-[Karşılaşılan sorunlar, beklenmeyen sonuçlar ve daha fazla zaman olsaydı denenecekler.]
+-
 
 ## 8. Görev dağılımı
 
@@ -259,13 +259,13 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 
 Tüm uygulamalarda başlangıç noktası ödevle verilen `kod/bls_seri.c` dosyasıdır; seri referans değiştirilmemiştir.
 
-**Z1.** Laboratuvarda paylaşılan örnek kodlar incelendi. Z1 dış paralellik kodunun, ilgili Makefile hedeflerinin ve rapor açıklamasının hazırlanmasında Gemini desteği kullanıldı.
+**Z1.** Uygulama öncesinde laboratuvarda paylaşılan örnek kodlar incelendi. Z1 dış paralellik kodlarının, ilgili Makefile hedeflerinin ve rapor açıklamalarının hazırlanmasında Gemini desteği alındı.
 
 **Z2.** Periyot döngüsünün paralelleştirilmesi ve bu adıma ilişkin rapor açıklamasının hazırlanmasında OpenAI Codex desteği kullanıldı.
 
 **Z3.** Toplam ve deterministik argmax indirgemesinin geliştirilmesi, indirgeme testinin ve Makefile hedeflerinin hazırlanması, test sonuçlarının incelenmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
 
-**Z4-A.** İç içe `parallel for` uygulamasının kodlanması ve rapor metninin hazırlanmasında Gemini desteği kullanıldı. Geliştirme sırasında Z1, Z2 ve Z3 uygulamalarındaki paralellik ve indirgeme yapıları temel alındı.
+**Z4-A.** İç içe `parallel for` uygulamasının kodlanması ve rapor metninin hazırlanmasında Gemini desteği kullanıldı. Geliştirme sırasında Z1, Z2 ve Z3 uygulamalarındaki paralellik ve indirgeme yapıları temel alındı. Kodlama ve rapor metinlerinin oluşturulmasında Gemini desteği kullanıldı.
 
 **Z4-B.** Görev tabanlı periyot aramasının geliştirilmesi, testlerin hazırlanması, test sonuçlarının incelenmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
 
