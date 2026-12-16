@@ -26,7 +26,10 @@
 
 **Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
 
-[Z1, Z4 ve uygulanan diğer ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
+**Z4-B – Görev tabanlı arama.** Tek bir OpenMP ekibi bütün yıldızları işler. Ekipten bir iş parçacığı (`single`) her yıldız için bir görev (`task`) oluşturur. Her yıldızın periyotları en çok 512 denemelik bloklara ayrılır. `taskloop grainsize(1)` her bloğu ayrı bir görev olarak aynı ekibe verir. Böylece G3’te tek yıldız varken de birden fazla iş parçacığı periyot taramasına katılabilir. Her blok kendi tamponunu kullanır ve puanlarını spektrumun kendisine ayrılan indekslerine yazar. Bütün bloklar bitince spektrum düzeltilir. Son indirgemede eşit puanlı periyotlardan küçük indeksli olan seçilir.
+
+[Z1 ve uygulanan diğer ileri adımlar burada açıklanacaktır.]
+
 
 **Z1 – Dış yıldız döngüsünün paralelleştirilmesi:** `kod/bls_paralel_z1.c` içindeki `hepsini_isle`fonksiyonunun içindeki yıldız döngüsü `#pragma omp parallel for` ile paralelleştirildi. static, dynamic,1 ve guided schedule türleri G1, G2 ve G3 veri setleri üzerinde karşılaştırıldı. 
 
@@ -55,7 +58,16 @@
 
 ## 4. Süre ve hızlanma
 
-**Z3 ölçüm durumu.** Yerel çalıştırmalar doğruluk kontrolü amaçlıdır. Tek koşuluk süreler, ödevin 1 ısınma ve 5 tekrarın medyanına dayanan resmî performans ölçümleri olarak değerlendirilmedi. Z3 için henüz resmî hızlanma veya verimlilik sonucu raporlanmamıştır; performans tabloları resmî ölçümler tamamlandığında doldurulacaktır.
+**Z4-B – Blok boyutu ve yöntem seçimi.** Yerel GCC 11.4 deneyinde sekiz iş parçacığıyla 256 ve 512 periyotluk blokları iki turda ters sırayla denedik. G2’de 256’lık blokla tur medyanları 9,732 ve 8,029 s, 512’lik blokla 3,256 ve 2,712 s oldu. G1’de de iki turda 512 öndeydi. G3’te sıralama tura göre değişti. Üç girdi için ortak blok boyutunu 512 seçtik.
+
+Ayrı bir deneyde bu sürümü, her girdi için denenen iç içe paralellik ayarları arasından iki tur ortalaması en kısa olan ayarla karşılaştırdık. Süreler sekiz iş parçacığıyla, her turda bir ısınma ve beş tekrardan alınan iki medyanın ortalamasıdır.
+
+| Yerel karşılaştırma (s) | G1 | G2 | G3 |
+|---|---:|---:|---:|
+| Görev tabanlı, 512 periyot/blok | 1,622 | 2,840 | 1,582 |
+| İç içe paralellik | 1,672 | 3,495 | 1,600 |
+
+Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te iki yöntem birbirine yakındı ve önde olan yöntem turlar arasında değişti. Deney kayıtları sırasıyla `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
 
 **Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
 
@@ -177,13 +189,11 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 | G2-karisik | 8 | 8/8 yıldız |
 | G3-uzun | 8 | 1/1 yıldız |
 
-Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu kontrol, periyodun göreli farkının veya SR'nin göreli farkının `10⁻⁶` değerinden küçük, SDE'nin mutlak farkının ise `10⁻³` değerinden küçük olmasını gerektirir. Ayrıca kullanıcı tanımlı indirgeme; eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması durumlarında sınandı. Dört veri düzeni, dört dizi uzunluğu ve beş thread sayısı, dört tekrar ile her derleyicide 320 paralel koşuda kontrol edildi; tüm argmax ve toplam kontrolleri geçti. Bu testler, D kümesindeki geri bulma değerlendirmesinin yerine geçmez.
-
-Z3 doğrulama kanıtları: [özel indirgeme test kodu](test/z3_indirgeme.c), [GCC/Clang özel indirgeme test kaydı](sonuc/z3/indirgeme_testleri.log) ve [16 uçtan uca koşunun kaydı](sonuc/z3/dogrulama.log). Özel indirgeme test kaydı derleme/çalıştırma komutlarını, derleyici sürümlerini ve kaynakların SHA-256 değerlerini içerir. Kayıtlardaki süreler yerel doğrulama koşularına aittir.
+Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu kontrol, periyodun göreli farkının veya SR'nin göreli farkının `10⁻⁶` değerinden küçük, SDE'nin mutlak farkının ise `10⁻³` değerinden küçük olmasını gerektirir. Bu koşulardaki süreler yalnızca yerel doğrulama kayıtlarına aittir.
 
 **Z2 – Seri referansla karşılaştırma.** `dynamic,8` ile küçük veri kümesinde ve G3’te 1, 2, 4, 8 ve 16 thread denendi. Her çalıştırmada küçük veri kümesinde 6/6, G3’te 1/1 yıldız seri referansla uyumlu çıktı. G1 ve G2’de 8 thread ve `dynamic,8` ile sırasıyla 64/64 ve 8/8 yıldız uyumluydu. G3’teki dört chunk ayarı da seri referans kontrolünü geçti. Z2 yerel `dynamic,1` ölçümlerinin tümünde `dogru=1` ve süre pozitiftir.
 
-**Z3 – İndirgeme doğrulaması.** [Test kodu](test/z3_indirgeme.c), üretim dosyası `kod/bls_paralel_z3.c` içindeki karşılaştırıcıyı ve kullanıcı tanımlı indirgemeyi doğrudan kullanır. `make -C kod bls_paralel_z3 test_z3` komutuyla derleme ve test gerçekleştirildi. Eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması sınandı. Dört veri düzeni, dört dizi uzunluğu ve 1, 2, 4, 8, 12 thread ile dörder tekrar olmak üzere toplam 320 paralel koşuda argmax, toplam ve kareler toplamı kontrolleri geçti. Test hedefinde `-UNDEBUG` ile assert kontrolleri etkin tutuldu; `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Bu kontroller, uçtan uca seri referans karşılaştırmasının, D kümesi geri bulma değerlendirmesinin veya performans ölçümlerinin yerine geçmez.
+**Z3 – İndirgeme doğrulaması.** [Test kodu](test/z3_indirgeme.c), üretim dosyası `kod/bls_paralel_z3.c` içindeki karşılaştırıcıyı ve kullanıcı tanımlı indirgemeyi doğrudan kullanır. `make -C kod bls_paralel_z3 test_z3` komutuyla derleme ve test gerçekleştirildi. Eşit maksimumlar, negatif değerler, tek elemanlı diziler ve eleman sayısından fazla thread bulunması sınandı. Dört veri düzeni, dört dizi uzunluğu ve 1, 2, 4, 8, 12 thread ile dörder tekrar olmak üzere her derleyicide 320 paralel koşuda argmax, toplam ve kareler toplamı kontrolleri geçti. Test hedefinde `-UNDEBUG` ile assert kontrolleri etkin tutuldu; `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` kullanıldı. Bu kontroller, uçtan uca seri referans karşılaştırmasının, D kümesi geri bulma değerlendirmesinin veya performans ölçümlerinin yerine geçmez.
 
 **Tablo 7. Geri bulma (D-dogrulama, SDE ≥ 7)**
 
@@ -232,7 +242,7 @@ Z3 doğrulama kanıtları: [özel indirgeme test kodu](test/z3_indirgeme.c), [GC
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-| Yasin Engin (23\*\*\*510) | Z3 toplam ve deterministik argmax indirgemesi, İ3 önceden binleme | Z3 kaynak kodu ve indirgeme testi, Makefile hedefleri, GCC/Clang ile yerel doğrulama, İ3 süre ve geri bulma karşılaştırması |
+| Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 sonuçlarını GCC ve Clang ile seri sürüme karşı sınadım. Testleri Makefile üzerinden çalıştırılabilir hâle getirdim. Z4-B’de farklı periyot blok boyutlarını denedim ve görev tabanlı sürümü iç içe paralel sürümle karşılaştırdım. İ3’te binlemenin çalışma süresine ve D kümesindeki gezegenleri geri bulma oranına etkisini ölçtüm. |
 | | | |
 | Yasin Engin (23\*\*\*510) | Z3: toplam ve deterministik argmax indirgemesi | Z3 kaynak kodu, indirgeme testi ve Makefile hedefleri |
 | Sena Nur Bakır (23\*\*\*491) | Z1, Z4, İ2, İ5 | Z1 kaynak kodu ve ölçümlerin alınması, Z4 için omp_set_max_active_levels(2) ile iç içe parallel for kaynak kodunun hazırlanması, İ2 için LPT sıralaması ve ölçümlerin yapılması |
