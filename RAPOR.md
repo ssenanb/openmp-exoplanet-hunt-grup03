@@ -1,7 +1,5 @@
 # Ötegezegen Avı: Grup 03 Raporu
 
-> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmalıdır. Tablolar dışındaki metin toplamda en çok 1500 kelime olmalıdır. Şekiller `sekil/` klasörüne konmalı ve rapora `![Şekil 1](sekil/...)` biçiminde eklenmelidir.
-
 | Alan | Değer |
 |---|---|
 | Grup | 03 |
@@ -11,12 +9,14 @@
 
 ## 1. Özet
 
-[3–5 cümle: seçilen son strateji, G2'de p = P_fiz için elde edilen hızlanma, D kümesindeki geri bulma oranı ve dilimde bulunan güçlü aday sayısı.]
+Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgeme ve görev tabanlı arama için OpenMP yaklaşımları incelendi. Z4-B’de ortak kullanım için 512 periyotluk görev blokları seçildi; yerel sekiz iş parçacıklı karşılaştırmada bu ayar G1 ve G2’de öne çıktı, G3’te ise sıralama ölçüm turuna göre değişti. D kümesindeki 124 enjekte gezegenin 95’i geri bulundu (%76,61); 10 dakikalık önceden binleme bu oranı değiştirmedi. G2 için son stratejinin `p = P_fiz` ölçümü ve Sektör 61 dilimindeki güçlü aday sayısı henüz raporlanabilir ölçüm kaydında bulunmadığından, bu iki sonuç burada verilmemiştir.
 
 
 ## 2. Paralelleştirme stratejisi
 
 **Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
+
+**Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
 
 **İ1 – Z2 üzerinde SIMD.** Önce her noktanın faz kutusu `omp simd` ile hesaplandı. Aynı kutuya düşen noktaların toplamı ayrı bir döngüde sırayla güncellendi. Kutu taramasında geçersiz pencerelere sıfır puan verildi ve en yüksek puan `reduction(max:en)` ile bulundu. Kazanan periyodun başlangıç kutusu ve süresi seri sürümün karşılaştırma sırasıyla belirlendi.
 
@@ -24,23 +24,13 @@
 
 **İ4 – Z2 üzerinde paralel detrend.** Her thread, ardışık bir zaman aralığının kayan medyanlarını kendi tamponu ve pencere sınırlarıyla hesapladı. Sonuçlar özgün indekslerine yazıldı. Tüm thread’ler bitince geçerli noktalar zaman sırasına göre sıkıştırıldı.
 
-**Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
-
 **Z4-B – Görev tabanlı arama.** Tek bir OpenMP ekibi bütün yıldızları işler. Ekipten bir iş parçacığı (`single`) her yıldız için bir görev (`task`) oluşturur. Her yıldızın periyotları en çok 512 denemelik bloklara ayrılır. `taskloop grainsize(1)` her bloğu ayrı bir görev olarak aynı ekibe verir. Böylece G3’te tek yıldız varken de birden fazla iş parçacığı periyot taramasına katılabilir. Her blok kendi tamponunu kullanır ve puanlarını spektrumun kendisine ayrılan indekslerine yazar. Bütün bloklar bitince spektrum düzeltilir. Son indirgemede eşit puanlı periyotlardan küçük indeksli olan seçilir.
 
-[Z1 ve uygulanan diğer ileri adımlar burada açıklanacaktır.]
+**Z1 – Dış yıldız döngüsünün paralelleştirilmesi.** `kod/bls_paralel_z1.c` içindeki `hepsini_isle()` fonksiyonunun yıldız döngüsü `parallel for` ile paralelleştirildi. `static`, `dynamic,1` ve `guided` zamanlama türleri G1, G2 ve G3 üzerinde karşılaştırıldı.
 
+**Z4-A – İç içe paralellik ile birleşik strateji.** Z1’in dış yıldız paralelliği, Z2’nin iç periyot paralelliği ve Z3’ün indirgemesi `kod/bls_paralel_z4-1.c` içinde birleştirildi. `omp_set_max_active_levels(2)` ile etkin paralellik seviyesi ikiyle sınırlandı; yıldız ve periyot döngülerinde `parallel for` kullanıldı. Bu uygulama, görev tabanlı Z4-B’den ayrı bir yaklaşımdır.
 
-**Z1 – Dış yıldız döngüsünün paralelleştirilmesi:** `kod/bls_paralel_z1.c` içindeki `hepsini_isle`fonksiyonunun içindeki yıldız döngüsü `#pragma omp parallel for` ile paralelleştirildi. static, dynamic,1 ve guided schedule türleri G1, G2 ve G3 veri setleri üzerinde karşılaştırıldı. 
-
-**Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
-
-**Z4 – İç içe paralellik ile birleşik strateji:**  G1'de dış yıldız paralelliğinin, G3'te ise iç periyot paralelliğinin öne çıkması ve G2'deki heterojen iş dağılımı dikkate alınarak Z1 (dış döngü), Z2 (iç periyot döngüsü) ve Z3 (indirgeme) adımları `kod/bls_paralel_z4-1.c` içinde birleştirildi. İç içe paralellik için omp_set_max_active_levels(2) kullanılarak en fazla iki aktif seviye sınırlandırıldı ve parallel for yapısı seçildi. Böylece hem çok yıldızlı (G1) hem uzun eğrili (G3) hem de dengesiz (G2) girdilerde aşırı abonelik kontrol altında tutularak tek bir ortak strateji kurgulandı.
-
-**İ2 – Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım:** `kod/bls_paralel_i2.c` içindeki `hepsini_isle` fonksiyonunda her yıldız için `n x T` tahmini maliyeti hesaplandı ve orijinal veri dizileri korunarak indeks dizisi üzerinden qsort ile azalan sırada (LPT) sıralandı. Yıldız döngüsü `#pragma omp parallel for schedule(dynamic, 1)` ile paralelleştirilerek en maliyetli yıldızların erken başlatılması sağlandı ve elde edilen süreler `dynamic,1` dağıtımıyla karşılaştırıldı.
-
-
-[Z1, Z2, Z4 ve uygulanan ileri adımlar burada açıklanacaktır. Z4 kararı ölçümle gerekçelendirilecektir.]
+**İ2 – Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım.** `kod/bls_paralel_i2.c` içindeki `hepsini_isle()` fonksiyonunda her yıldız için `n × T` tahmini maliyeti hesaplandı. Özgün veri dizileri değiştirilmeden indeksler `qsort` ile azalan maliyete göre sıralandı. Yıldız döngüsü `parallel for schedule(dynamic,1)` ile çalıştırılarak yüksek maliyetli yıldızların erken dağıtılması sağlandı; sonuçlar `dynamic,1` taban çizgisiyle karşılaştırıldı.
 
 ## 3. Ölçüm ortamı
 
@@ -242,27 +232,19 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-| Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 sonuçlarını GCC ve Clang ile seri sürüme karşı sınadım. Testleri Makefile üzerinden çalıştırılabilir hâle getirdim. Z4-B’de farklı periyot blok boyutlarını denedim ve görev tabanlı sürümü iç içe paralel sürümle karşılaştırdım. İ3’te binlemenin çalışma süresine ve D kümesindeki gezegenleri geri bulma oranına etkisini ölçtüm. |
-| | | |
-| Yasin Engin (23\*\*\*510) | Z3: toplam ve deterministik argmax indirgemesi | Z3 kaynak kodu, indirgeme testi ve Makefile hedefleri |
-| Sena Nur Bakır (23\*\*\*491) | Z1, Z4, İ2, İ5 | Z1 kaynak kodu ve ölçümlerin alınması, Z4 için omp_set_max_active_levels(2) ile iç içe parallel for kaynak kodunun hazırlanması, İ2 için LPT sıralaması ve ölçümlerin yapılması |
-| | | |
+| Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 uygulamasını GCC ve Clang ile seri referansa karşı doğruladı, testleri Makefile üzerinden çalıştırılabilir hâle getirdi. Z4-B’de farklı periyot blok boyutlarını deneyip görev tabanlı sürümü iç içe paralel sürümle karşılaştırdı. İ3’te binlemenin çalışma süresine ve D kümesindeki geri bulma oranına etkisini ölçtü. |
+| Sena Nur Bakır (23\*\*\*491) | Z1, Z4-A, İ2, İ5 | Z1 ve Z4-A uygulamalarını ve ölçümlerini hazırladı; İ2 için LPT sıralaması ile dinamik dağıtım karşılaştırmasını gerçekleştirdi. |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
 **Z2, İ1 ve İ4.** Ödevdeki `kod/bls_seri.c` temel alındı. Z2 periyot döngüsü, SIMD taraması, paralel detrend ve bu deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
-**Z3.** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. `test/z3_indirgeme.c` testinin, Makefile'daki Z3 hedeflerinin ve bu raporun Z3 açıklamalarının hazırlanmasında OpenAI Codex desteği kullanıldı.
 **Z1:** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. Uygulama öncesinde laboratuvarda paylaşılan örnek kodlar incelendi. Z1 dış paralellik kodlarının, ilgili Makefile hedeflerinin ve rapor açıklamalarının hazırlanmasında Gemini desteği alındı.
 
-**Z3.** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. `kod/bls_paralel_z3.c` içindeki Z3 indirgemelerinin, `test/z3_indirgeme.c` testinin, Makefile'daki Z3 hedeflerinin ve bu raporun Z3 açıklamalarının hazırlanmasında OpenAI Codex desteği kullanıldı.
+**Z3, Z4-B ve İ3.** Başlangıçta ödevde verilen `kod/bls_seri.c` temel alındı; seri referans değiştirilmedi. Bu adımlardaki kodların geliştirilmesi, testlerin hazırlanması ve test sonuçlarının incelenmesinde OpenAI Codex desteği kullanıldı. Z3 için indirgeme testi ve Makefile hedefleri de bu çalışmaya dahildir.
 
-**Z4-(`omp_set_max_active_levels(2) ile iç içe parallel for`):** Başlangıç kodu olarak `kod/bls_seri.c` kullanıldı; geliştirme sürecinde Z1, Z2 ve Z3 uygulamalarındaki paralellik/indirgeme yapıları referans alındı ve Makefile için verilen yapı baz alınarak düzenlendi. Kodlama ve rapor metinlerinin oluşturulmasında Gemini desteği kullanıldı.
+**Z4-A (`omp_set_max_active_levels(2)` ile iç içe `parallel for`):** Başlangıç kodu olarak `kod/bls_seri.c` kullanıldı; geliştirme sürecinde Z1, Z2 ve Z3 uygulamalarındaki paralellik/indirgeme yapıları referans alındı. Kodlama ve rapor metinlerinin oluşturulmasında Gemini desteği kullanıldı.
 
 **İ2:** Başlangıç kodu olarak `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. LPT maliyet sıralaması ve schedule(dynamic,1) karşılaştırmasına yönelik kodların, verilen Makefile yapısı baz alınarak güncellenen hedeflerin ve rapor açıklamalarının hazırlanmasında Gemini desteği alındı.
 
 **İ5:** Bu bölümde yeni kod yazılmadı. Yalnızca açıklama üretildi. Bilgi ve deneyimlere ek olarak deneye hazırlık raporuna çalışırken edinilen birikim temel alındı, ifadelerin toparlanmasında Gemini desteği kullanıldı.
-
-
-
-[Diğer grup üyelerinin hazır kod ve yapay zekâ kullanım beyanları buraya eklenecektir.]
