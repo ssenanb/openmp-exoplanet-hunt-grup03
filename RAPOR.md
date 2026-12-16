@@ -231,19 +231,29 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
-| Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 uygulamasını GCC ve Clang ile seri referansa karşı doğruladı, testleri Makefile üzerinden çalıştırılabilir hâle getirdi. Z4-B’de farklı periyot blok boyutlarını deneyip görev tabanlı sürümü iç içe paralel sürümle karşılaştırdı. İ3’te binlemenin çalışma süresine ve D kümesindeki geri bulma oranına etkisini ölçtü. |
 | Sena Nur Bakır (23\*\*\*491) | Z1, Z4-A, İ2, İ5 | Z1 ve Z4-A uygulamalarını ve ölçümlerini hazırladı; İ2 için LPT sıralaması ile dinamik dağıtım karşılaştırmasını gerçekleştirdi. |
+| Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 uygulamasını GCC ve Clang ile seri referansa karşı doğruladı, testleri Makefile üzerinden çalıştırılabilir hâle getirdi. Z4-B’de farklı periyot blok boyutlarını deneyip görev tabanlı sürümü iç içe paralel sürümle karşılaştırdı. İ3’te binlemenin çalışma süresine ve D kümesindeki geri bulma oranına etkisini ölçtü. |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
-**Z2, İ1 ve İ4.** Ödevdeki `kod/bls_seri.c` temel alındı. Z2 periyot döngüsü, SIMD taraması, paralel detrend ve bu deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
+Tüm uygulamalarda başlangıç noktası ödevle verilen `kod/bls_seri.c` dosyasıdır; seri referans değiştirilmemiştir.
 
-**Z1:** Başlangıç kodu olarak ödevle verilen `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. Uygulama öncesinde laboratuvarda paylaşılan örnek kodlar incelendi. Z1 dış paralellik kodlarının, ilgili Makefile hedeflerinin ve rapor açıklamalarının hazırlanmasında Gemini desteği alındı.
+**Z1.** Laboratuvarda paylaşılan örnek kodlar incelendi. Z1 dış paralellik kodunun, ilgili Makefile hedeflerinin ve rapor açıklamasının hazırlanmasında Gemini desteği kullanıldı.
 
-**Z3, Z4-B ve İ3.** Başlangıçta ödevde verilen `kod/bls_seri.c` temel alındı; seri referans değiştirilmedi. Bu adımlardaki kodların geliştirilmesi, testlerin hazırlanması ve test sonuçlarının incelenmesinde OpenAI Codex desteği kullanıldı. Z3 için indirgeme testi ve Makefile hedefleri de bu çalışmaya dahildir.
+**Z2.** Periyot döngüsünün paralelleştirilmesi ve bu adıma ilişkin rapor açıklamasının hazırlanmasında OpenAI Codex desteği kullanıldı.
 
-**Z4-A (`omp_set_max_active_levels(2)` ile iç içe `parallel for`):** Başlangıç kodu olarak `kod/bls_seri.c` kullanıldı; geliştirme sürecinde Z1, Z2 ve Z3 uygulamalarındaki paralellik/indirgeme yapıları referans alındı. Kodlama ve rapor metinlerinin oluşturulmasında Gemini desteği kullanıldı.
+**Z3.** Toplam ve deterministik argmax indirgemesinin geliştirilmesi, indirgeme testinin ve Makefile hedeflerinin hazırlanması, test sonuçlarının incelenmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
 
-**İ2:** Başlangıç kodu olarak `kod/bls_seri.c` kullanıldı; seri referans değiştirilmedi. LPT maliyet sıralaması ve schedule(dynamic,1) karşılaştırmasına yönelik kodların, verilen Makefile yapısı baz alınarak güncellenen hedeflerin ve rapor açıklamalarının hazırlanmasında Gemini desteği alındı.
+**Z4-A.** İç içe `parallel for` uygulamasının kodlanması ve rapor metninin hazırlanmasında Gemini desteği kullanıldı. Geliştirme sırasında Z1, Z2 ve Z3 uygulamalarındaki paralellik ve indirgeme yapıları temel alındı.
 
-**İ5:** Bu bölümde yeni kod yazılmadı. Yalnızca açıklama üretildi. Bilgi ve deneyimlere ek olarak deneye hazırlık raporuna çalışırken edinilen birikim temel alındı, ifadelerin toparlanmasında Gemini desteği kullanıldı.
+**Z4-B.** Görev tabanlı periyot aramasının geliştirilmesi, testlerin hazırlanması, test sonuçlarının incelenmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
+
+**İ1.** SIMD taramasının geliştirilmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
+
+**İ2.** LPT maliyet sıralaması ile `schedule(dynamic,1)` karşılaştırmasının kodlanması, Makefile hedefinin güncellenmesi ve rapor açıklamasında Gemini desteği kullanıldı.
+
+**İ3.** Önceden binleme seçeneğinin geliştirilmesi, testlerin hazırlanması, sonuçların incelenmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
+
+**İ4.** Paralel detrend uygulamasının geliştirilmesi ve ilgili deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
+
+**İ5.** Yeni kod yazılmadı. Donanım ve iş parçacığı yerleşimi açıklamasının düzenlenmesinde, deneye hazırlık sırasında edinilen bilgi ve deneyim temel alınarak Gemini desteği kullanıldı.
