@@ -56,6 +56,8 @@ Ayrı bir deneyde bu sürümü, her girdi için denenen iç içe paralellik ayar
 | Görev tabanlı, 512 periyot/blok | 2,101 | 3,692 | 1,898 |
 | İç içe paralellik | 2,151 | 4,050 | 2,145 |
 
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/z4_karsilastirma.csv)
+
 Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te iki yöntem birbirine yakındı ve önde olan yöntem turlar arasında değişti. Deney kayıtları sırasıyla `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
 
 **Tablo 2. Süre (s), girdi: ______ , derleyici: ______** (G1, G2, G3 için ayrı tablo)
@@ -73,6 +75,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | P_fiz = 8 | | 1.969 | 1.975 | 2.577 | 2.101 |
 | P_mant = 16 | | 1.867 | 1.879 | 2.341 | 1.912 |
 
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
+
 **Tablo 2.1** incelendiğinde, yıldız sayısı yeterli ve iş yükleri dengeli olduğu için dış döngü çekirdekleri verimli besler. Bu nedenle p arttıkça süre düzenli düşmektedir. Ancak p=20 `static`'te sürenin 2.557 s'ye çıkması, yüksek iş parçacığı sayısında eşit statik bloklamanın zamanlama ve çekişme yükünü artırmasından kaynaklandığı düşünülmektedir.
 
 
@@ -87,6 +91,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | 16 | | 8.686 | 10.349 | 3.844 | 2.815 |
 | P_fiz = 8 | | 8.427 | 8.719 | 4.414 | 3.692 |
 | P_mant = 16 | | 8.686 | 10.349 | 3.844 | 2.815 |
+
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
 
 **Tablo 2.2** incelendiğinde, ağır ve hafif yıldızların birlikte bulunması iş yükünü dengesizleştirmektedir. Bu yüzden `dynamic,1` çoğu seviyede daha hızlıdır. `static` dağıtımda ağır işlerin aynı bloğa yığılması ve artan thread ek yükü süreyi 12.277 s'ye çıkararak seri sürenin altına düşürür.
 
@@ -103,6 +109,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | P_fiz = 8 | | 10.359 | 10.139 | 2.304 | 1.898 |
 | P_mant = 16 | | 15.435 | 11.343 | 1.932 | 1.665 |
 
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
+
 **Tablo 2.3** incelendiğinde, az sayıda çok uzun zaman tabanlı yıldız bulunması dış paralelliğin çekirdekleri dolduramamasına yol açmaktadır. Bu nedenle süre tüm p değerlerinde 9.031–12.061 s bandında kalarak neredeyse hiç iyileşmemektedir. p=14 `dynamic,1`'de sürenin 12.061 s'ye çıkması, paralellik kazancı üretmeyen iş yüküne dinamik zamanlama ek yükünün binmesinden kaynaklandığı ve uzun eğrilerde iç paralelliğin (Z2/Z4) gereğini gösterdiğini düşünüdürmektedir.
 
 
@@ -113,6 +121,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | G1-ffi | 5.061 | 0.633 | 3.878 | 0.485 | 4.717 | 0.590 |
 | G2-karisik | 2.157 | 0.270 | 4.260 | 0.533 | 4.639 | 0.580 |
 | G3-uzun | 1.097 | 0.137 | 4.827 | 0.603 | 4.779 | 0.597 |
+
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo3_hizlanma_verim.csv)
 
 **Tablo 3** incelendiğinde, fiziksel çekirdek sayısında dış dinamik zamanlama `G1-ffi`'de güçlü hızlanma ($S = 7.79$, $E = 0.56$) üretirken, `G2-karisik`'te iş yükü dengesizliği kazancı sınırlamakta ($S = 1.64$, $E = 0.12$), `G3-uzun`'da ise paralellik kazancı sağlamayarak ($S = 0.85$, $E = 0.06$) iç paralelliğe geçiş ihtiyacı olduğunu göstermektedir. 
 
@@ -125,6 +135,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | G2-karisik | 2.167 | 1.393 |
 | G3-uzun | 0.527 | 1.481 |
 
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo4_verim_hizi.csv)
+
 **Tablo 5. Karp–Flatt deneysel seri payı e = (1/S − 1/p) / (1 − 1/p)**
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
@@ -133,6 +145,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | 4 | 0.1392 | 0.0716 | 0.0640 |
 | 8 | 0.1035 | 0.0939 | 0.0618 |
 | P_fiz | 0.1035 | 0.0939 | 0.0618 |
+
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo5_karp_flatt.csv)
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
@@ -149,6 +163,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | İç, chunk = ____ | 2.577 | 4.414 | 2.304 |
 | İç içe / task + taskloop (Z4) | 2.101 | 3.692 | 1.898 |
 | İç + `simd` (İ1) | 1.060 | 3.190 | 1.735 |
+
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo6_strateji.csv)
 
 Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Dış paralellik satırları farklı bir makinede ölçüldü. G3 seri medyanı 7.692556 s ile hesaplanan Karp–Flatt değeri 8 thread’de İ4 ile 0.1866 düzeyinden 0.1454 düzeyine indi. Bu değer senkronizasyon ve yük dengesizliğini de içerir.
 
@@ -192,6 +208,8 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 | Paralel (Z4 Task) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | 60,203055 |
 | Paralel + `--onbin 10` (İ3) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | 20,749485 |
 
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo7_dogruluk.csv)
+
 **İ3 – D kümesinde geri bulma.** Binlemesiz Task çıktısı 240 yıldızın tamamında seri referansla uyumluydu. Enjekte edilen 124 gezegenin aynı 95’i her iki paralel koşulda da bulundu (%76,61). Binleme sonrasında geri bulma oranı 0,00 yüzde puan değişti. Her iki koşulda da 70 sinyalsiz yıldız arasındaki tek yanlış alarm aynı yıldıza aitti (%1,43).
 
 **Yerel süre karşılaştırması (p = 4).** GCC 11.4 ve VMware ortamında, `OMP_PLACES=cores` ve `OMP_PROC_BIND=close` ile bir ısınmadan sonraki beş ölçümün medyanı alındı. Binleme ile kullanılan nokta sayısı 3.243.214’ten 978.817’ye, hesap süresi 78,605268 s’den 29,350717 s’ye düştü. Aynı ekipte 49,254551 s (%62,66) tasarruf sağlandı. Bu kazanç işlenen veri miktarındaki azalmayı yansıtır. Tablo 7’nin son sütunu için `p = P_fiz` ölçümü henüz alınmadı.
@@ -211,6 +229,8 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 | Güçlü aday sayısı | 58 | 91 |
 | Bilinen TOI geri bulma (bulunan / dilimdeki) | 35/39 | 24/30 |
 | `yanlis_pozitif_adayi` / `incelenecek` | 12 / 13 | 53 / 18 |
+
+[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo8_gercek_veri.csv)
 
 **Tablo 9. İnceleme formları özeti**
 
