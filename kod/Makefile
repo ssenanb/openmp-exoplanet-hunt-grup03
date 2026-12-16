@@ -10,6 +10,21 @@ all: bls_seri
 bls_seri: bls_seri.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
+bls_paralel_z4-1: bls_paralel_z4-1.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -DYONTEM_ADI=\"z4_nested\" -I$(BENCH) -o $@ $< -lm
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+
+../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
+	mkdir -p ../.cache/z3
+	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
+
+test_z3: ../.cache/z3/test_indirgeme_gcc
+	OMP_PROC_BIND=close OMP_PLACES=cores $<
+
+bls_paralel: bls_paralel.c $(BENCH)/bench.h
+
+bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
 bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
@@ -34,21 +49,15 @@ bls_paralel_i4: bls_paralel_i4.c $(BENCH)/bench.h
 
 
 bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
-	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+	$(CC) $(CFLAGS) -DYONTEM_ADI=\"z1_dis_static\" -I$(BENCH) -o $@ $< -lm
 
-
-bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
-	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
 bls_paralel_z4_task: bls_paralel_z4_task.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
-../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
-	mkdir -p ../.cache/z3
-	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
-
-test_z3: ../.cache/z3/test_indirgeme_gcc
-	OMP_PROC_BIND=close OMP_PLACES=cores $<
+# Teslim kaynağı Z4 Task uygulamasını içerir.
+bls_paralel: bls_paralel.c bls_paralel_z4_task.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
 ../.cache/z4-task/test_indirgeme: ../test/z4_task_indirgeme.c bls_paralel_z4_task.c $(BENCH)/bench.h
 	mkdir -p ../.cache/z4-task
@@ -62,6 +71,40 @@ test_z4_matrix: veri_z4_hizli bls_seri bls_paralel_z4_task
 
 test_z4_matrix_d: veri bls_seri bls_paralel_z4_task
 	$(PY) ../test/z4_dogruluk.py --d
+
+bls_paralel_i2: bls_paralel_i2.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -DLPT_SIRALA -DYONTEM_ADI=\"i2_lpt\" -I$(BENCH) -o $@ $< -lm
+
+# Yerel deneyler, doğrudan bu çalışma ağacındaki Z4-A kaynağını kullanır.
+Z4_IC_KAYNAK ?= bls_paralel_z4-1.c
+Z4_IC_AYAR = --cc "$(CC)" --kaynak "$(Z4_IC_KAYNAK)"
+Z4_GIRDI ?= G1-ffi G2-karisik G3-uzun
+
+.PHONY: test_z4_ic test_z4_esik test_z4_deney test_z4_kaynak test_z4_tam
+test_z4_ic:
+	$(PY) ../test/z4_ic_esik.py $(Z4_IC_AYAR)
+
+test_z4_esik:
+	$(PY) ../test/z4_ic_esik.py $(Z4_IC_AYAR) --tara --girdi $(Z4_GIRDI)
+
+test_z4_deney:
+	$(PY) ../test/z4_ic_deney.py $(Z4_IC_AYAR) --istatistik
+
+test_z4_kaynak:
+	$(PY) ../test/z4_kaynak.py $(Z4_IC_AYAR)
+
+# Süre ve kaynak ölçümleri aynı anda başlamasın.
+test_z4_tam: test_z4_ic
+	$(PY) ../test/z4_ic_deney.py $(Z4_IC_AYAR) --istatistik --girdi $(Z4_GIRDI)
+	$(PY) ../test/z4_kaynak.py $(Z4_IC_AYAR) --girdi $(Z4_GIRDI)
+
+I3_P ?= 4
+.PHONY: test_i3 test_i3_d
+test_i3: bls_seri bls_paralel_z4_task
+	$(PY) ../test/i3_onbin.py --p $(I3_P)
+
+test_i3_d: bls_seri bls_paralel_z4_task
+	$(PY) ../test/i3_onbin.py --tam --p $(I3_P)
 
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
@@ -92,9 +135,11 @@ dogrula: bls_seri kucuk.lcb
 	$(PY) degerlendir.py --aday kucuk_seri.csv --gercek kucuk_gercek.csv
 
 clean:
-	rm -f bls_seri bls_paralel_z2 bls_paralel_i1 bls_paralel_i4 bls_paralel_z3 bls_paralel_z4_task ../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
+	rm -f bls_seri bls_paralel bls_paralel_z1 bls_paralel_z2 bls_paralel_z3 \
+		bls_paralel_i1 bls_paralel_i2 bls_paralel_i4 bls_paralel_z4-1 bls_paralel_z4_task \
+		../.cache/z3/test_indirgeme_gcc ../.cache/z4-task/test_indirgeme *.o
 
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv
 
-.PHONY: all bls_paralel_z3 bls_paralel_z4_task test_z3 test_z4_task test_z4_matrix test_z4_matrix_d veri veri_z4_hizli ref dogrula clean temizle
+.PHONY: all bls_paralel bls_paralel_z1 bls_paralel_z2 bls_paralel_i1 bls_paralel_i2 bls_paralel_i4 bls_paralel_z3 bls_paralel_z4-1 bls_paralel_z4_task test_z3 test_z4_task test_z4_matrix test_z4_matrix_d veri veri_z4_hizli ref dogrula clean temizle
