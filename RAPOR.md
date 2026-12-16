@@ -14,24 +14,23 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 ## 2. Paralelleştirme stratejisi
 
+**Z1 – Dış yıldız döngüsünün paralelleştirilmesi.** `kod/bls_paralel_z1.c` içindeki `hepsini_isle()` fonksiyonunun yıldız döngüsü `parallel for` ile paralelleştirildi. `static`, `dynamic,1` ve `guided` zamanlama türleri G1, G2 ve G3 üzerinde karşılaştırıldı.
+
 **Z2 – İç paralellik.** Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi.
 
 **Z3 – Toplam ve deterministik argmax indirgemesi.** `kod/bls_paralel_z3.c` içinde düzeltilmiş spektrumun toplamı ve kareler toplamı `reduction(+:top,top2)` ile paralelleştirildi. Argmax için puanı ve periyot indeksini birlikte tutan `EnIyi` yapısı ve `declare reduction(en_iyi:...)` tanımlandı. Birleştirme işleminde büyük puan, puanlar eşitse küçük indeks seçildi; böylece seri sürümün eşitlik kuralı korundu. Thread-özel argmax başlangıç değeri `{-INFINITY, INT_MAX}` olarak belirlendi. İndirgeme döngüsünde `schedule(static)` kullanıldı. Bu aşamada yıldız ve periyot tarama döngüleri seri bırakıldı; yalnızca Z3 uygulandı. Kayan noktalı toplamların işlem sırası değişebileceği için SDE uyumu referans toleranslarıyla denetlendi.
 
+**Z4-A – İç içe paralellik ile birleşik strateji.** Z1’in dış yıldız paralelliği, Z2’nin iç periyot paralelliği ve Z3’ün indirgemesi `kod/bls_paralel_z4-1.c` içinde birleştirildi. `omp_set_max_active_levels(2)` ile etkin paralellik seviyesi ikiyle sınırlandı; yıldız ve periyot döngülerinde `parallel for` kullanıldı. Bu uygulama, görev tabanlı Z4-B’den ayrı bir yaklaşımdır.
+
+**Z4-B – Görev tabanlı arama.** Tek bir OpenMP ekibi bütün yıldızları işler. Ekipten bir iş parçacığı (`single`) her yıldız için bir görev (`task`) oluşturur. Her yıldızın periyotları en çok 512 denemelik bloklara ayrılır. `taskloop grainsize(1)` her bloğu ayrı bir görev olarak aynı ekibe verir. Böylece G3’te tek yıldız varken de birden fazla iş parçacığı periyot taramasına katılabilir. Her blok kendi tamponunu kullanır ve puanlarını spektrumun kendisine ayrılan indekslerine yazar. Bütün bloklar bitince spektrum düzeltilir. Son indirgemede eşit puanlı periyotlardan küçük indeksli olan seçilir.
+
 **İ1 – Z2 üzerinde SIMD.** Önce her noktanın faz kutusu `omp simd` ile hesaplandı. Aynı kutuya düşen noktaların toplamı ayrı bir döngüde sırayla güncellendi. Kutu taramasında geçersiz pencerelere sıfır puan verildi ve en yüksek puan `reduction(max:en)` ile bulundu. Kazanan periyodun başlangıç kutusu ve süresi seri sürümün karşılaştırma sırasıyla belirlendi.
+
+**İ2 – Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım.** `kod/bls_paralel_i2.c` içindeki `hepsini_isle()` fonksiyonunda her yıldız için `n × T` tahmini maliyeti hesaplandı. Özgün veri dizileri değiştirilmeden indeksler `qsort` ile azalan maliyete göre sıralandı. Yıldız döngüsü `parallel for schedule(dynamic,1)` ile çalıştırılarak yüksek maliyetli yıldızların erken dağıtılması sağlandı; sonuçlar `dynamic,1` taban çizgisiyle karşılaştırıldı.
 
 **İ3 – Önceden binleme.** `kod/bls_paralel_z4_task.c` içindeki `--onbin 10` seçeneğiyle eğilim giderildikten sonra 10 dakikalık aralıklardaki zaman ve akı değerlerinin ortalaması alındı. Böylece özellikle 2 dakikalık ışık eğrilerinde BLS taramasına giren nokta sayısı azaldı. Binlemenin etkisini ayırmak için aynı Task sürümü ve aynı iş parçacığı sayısıyla iki koşul karşılaştırıldı. Seri referans kontrolü yalnızca binleme kapalıyken yapıldı.
 
 **İ4 – Z2 üzerinde paralel detrend.** Her thread, ardışık bir zaman aralığının kayan medyanlarını kendi tamponu ve pencere sınırlarıyla hesapladı. Sonuçlar özgün indekslerine yazıldı. Tüm thread’ler bitince geçerli noktalar zaman sırasına göre sıkıştırıldı.
-
-**Z4-B – Görev tabanlı arama.** Tek bir OpenMP ekibi bütün yıldızları işler. Ekipten bir iş parçacığı (`single`) her yıldız için bir görev (`task`) oluşturur. Her yıldızın periyotları en çok 512 denemelik bloklara ayrılır. `taskloop grainsize(1)` her bloğu ayrı bir görev olarak aynı ekibe verir. Böylece G3’te tek yıldız varken de birden fazla iş parçacığı periyot taramasına katılabilir. Her blok kendi tamponunu kullanır ve puanlarını spektrumun kendisine ayrılan indekslerine yazar. Bütün bloklar bitince spektrum düzeltilir. Son indirgemede eşit puanlı periyotlardan küçük indeksli olan seçilir.
-
-**Z1 – Dış yıldız döngüsünün paralelleştirilmesi.** `kod/bls_paralel_z1.c` içindeki `hepsini_isle()` fonksiyonunun yıldız döngüsü `parallel for` ile paralelleştirildi. `static`, `dynamic,1` ve `guided` zamanlama türleri G1, G2 ve G3 üzerinde karşılaştırıldı.
-
-**Z4-A – İç içe paralellik ile birleşik strateji.** Z1’in dış yıldız paralelliği, Z2’nin iç periyot paralelliği ve Z3’ün indirgemesi `kod/bls_paralel_z4-1.c` içinde birleştirildi. `omp_set_max_active_levels(2)` ile etkin paralellik seviyesi ikiyle sınırlandı; yıldız ve periyot döngülerinde `parallel for` kullanıldı. Bu uygulama, görev tabanlı Z4-B’den ayrı bir yaklaşımdır.
-
-**İ2 – Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım.** `kod/bls_paralel_i2.c` içindeki `hepsini_isle()` fonksiyonunda her yıldız için `n × T` tahmini maliyeti hesaplandı. Özgün veri dizileri değiştirilmeden indeksler `qsort` ile azalan maliyete göre sıralandı. Yıldız döngüsü `parallel for schedule(dynamic,1)` ile çalıştırılarak yüksek maliyetli yıldızların erken dağıtılması sağlandı; sonuçlar `dynamic,1` taban çizgisiyle karşılaştırıldı.
-
 ## 3. Ölçüm ortamı
 
 **Tablo 1. Ölçüm ortamı**
