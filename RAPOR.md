@@ -233,7 +233,7 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 |---|---|---|
 | Sena Nur Bakır (23\*\*\*491) | Z1, Z4-A, İ2, İ5 | Z1 ve Z4-A uygulamalarını ve ölçümlerini hazırladı; İ2 için LPT sıralaması ile dinamik dağıtım karşılaştırmasını gerçekleştirdi. |
 | Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 uygulamasını GCC ve Clang ile seri referansa karşı doğruladı, testleri Makefile üzerinden çalıştırılabilir hâle getirdi. Z4-B’de farklı periyot blok boyutlarını deneyip görev tabanlı sürümü iç içe paralel sürümle karşılaştırdı. İ3’te binlemenin çalışma süresine ve D kümesindeki geri bulma oranına etkisini ölçtü. |
-| Elharis (23\*\*\*009) | Z2, İ1, İ4 | Z2 kapsamında periyot döngüsünün paralelleştirilmesini, İ1 kapsamında SIMD optimizasyonunu ve İ4 kapsamında paralel detrend uygulamasını gerçekleştirdi. Yerel ortamda farklı iş parçacığı sayılarıyla performans ve doğruluk testlerini yürüttü. Hızlanma, verim ve Karp–Flatt ölçütlerini hesapladı. Z4-A ve Z4-B stratejilerini karşılaştırdı ve deney sonuçlarını rapor tablolarına aktardı. |
+| Elharis (23\*\*\*009) | Z2, İ1, İ4 | Z2 kapsamında periyot döngüsünün paralelleştirilmesini, İ1 kapsamında SIMD optimizasyonunu ve İ4 kapsamında paralel detrend uygulamasını gerçekleştirdi. Yerel ortamda farklı iş parçacığı sayılarıyla performans ve doğruluk testlerini yürüttü. Hızlanma, verim ve Karp–Flatt ölçütlerini hesapladı. Z4-A ve Z4-B stratejilerini karşılaştırdı. |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
