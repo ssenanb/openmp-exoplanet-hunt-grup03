@@ -53,8 +53,8 @@ Ayrı bir deneyde bu sürümü, her girdi için denenen iç içe paralellik ayar
 
 | Yerel karşılaştırma (s) | G1 | G2 | G3 |
 |---|---:|---:|---:|
-| Görev tabanlı, 512 periyot/blok | 1,622 | 2,840 | 1,582 |
-| İç içe paralellik | 1,672 | 3,495 | 1,600 |
+| Görev tabanlı, 512 periyot/blok | 2,101 | 3,692 | 1,898 |
+| İç içe paralellik | 2,151 | 4,050 | 2,145 |
 
 Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te iki yöntem birbirine yakındı ve önde olan yöntem turlar arasında değişti. Deney kayıtları sırasıyla `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
 
@@ -65,13 +65,13 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 6.139 | 6.060 | 6.120 | | |
-| 2 | | 3.321 | 3.383 | | |
-| 4 | | 1.922 | 1.959 | | |
-| 8 | | 1.366 | 1.160 | | |
-| 16 | | 0.807 | 0.775 | | |
-| P_fiz = 14| | 0.905 | 0.788 | | |
-| P_mant = 20 | | 2.557 | 0.689 | | |
+| 1 | 9.994 | 8.964 | 9.395 | 10.390 | 9.143 |
+| 2 | | 5.474 | 5.403 | 6.307 | 5.651 |
+| 4 | | 3.204 | 3.265 | 4.248 | 3.307 |
+| 8 | | 1.969 | 1.975 | 2.577 | 2.101 |
+| 16 | | 1.867 | 1.879 | 2.341 | 1.912 |
+| P_fiz = 8 | | 1.969 | 1.975 | 2.577 | 2.101 |
+| P_mant = 16 | | 1.867 | 1.879 | 2.341 | 1.912 |
 
 **Tablo 2.1** incelendiğinde, yıldız sayısı yeterli ve iş yükleri dengeli olduğu için dış döngü çekirdekleri verimli besler. Bu nedenle p arttıkça süre düzenli düşmektedir. Ancak p=20 `static`'te sürenin 2.557 s'ye çıkması, yüksek iş parçacığı sayısında eşit statik bloklamanın zamanlama ve çekişme yükünü artırmasından kaynaklandığı düşünülmektedir.
 
@@ -80,13 +80,13 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 9.225 | 9.176 | 9.197 | | |
-| 2 | | 8.099 | 6.148 | | |
-| 4 | | 5.787 | 5.356 | | |
-| 8 | | 5.458 | 4.860 | | |
-| 16 | | 5.596 | 5.447 | | |
-| P_fiz = 14 | | 5.484 | 5.614 | | |
-| P_mant = 20| | 12.277 | 6.317 | | |
+| 1 | 18.804 | 18.927 | 17.905 | 17.185 | 18.999 |
+| 2 | | 20.577 | 12.751 | 9.866 | 10.501 |
+| 4 | | 10.250 | 12.597 | 5.977 | 6.069 |
+| 8 | | 8.427 | 8.719 | 4.414 | 3.692 |
+| 16 | | 8.686 | 10.349 | 3.844 | 2.815 |
+| P_fiz = 8 | | 8.427 | 8.719 | 4.414 | 3.692 |
+| P_mant = 16 | | 8.686 | 10.349 | 3.844 | 2.815 |
 
 **Tablo 2.2** incelendiğinde, ağır ve hafif yıldızların birlikte bulunması iş yükünü dengesizleştirmektedir. Bu yüzden `dynamic,1` çoğu seviyede daha hızlıdır. `static` dağıtımda ağır işlerin aynı bloğa yığılması ve artan thread ek yükü süreyi 12.277 s'ye çıkararak seri sürenin altına düşürür.
 
@@ -95,13 +95,13 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 | p | Seri | Dış, `static` | Dış, `dynamic,1` | İç (periyot) | Son strateji (Z4) |
 |---|---|---|---|---|---|
-| 1 | 10.259 | 9.856 | 9.031 | | |
-| 2 | | 9.861 | 9.905 | | |
-| 4 | | 9.863 | 9.807 | | |
-| 8 | | 9.809 | 9.958 | | |
-| 16 | | 9.863 | 11.000| | |
-| P_fiz = 14 | | 9.816 | 12.061 | | |
-| P_mant = 20 | | 9.866| 11.027 | | |
+| 1 | 11.124 | 7.712 | 10.257 | 7.312 | 9.254 |
+| 2 | | 11.359 | 8.144 | 6.371 | 4.936 |
+| 4 | | 9.706 | 8.070 | 3.378 | 2.951 |
+| 8 | | 10.359 | 10.139 | 2.304 | 1.898 |
+| 16 | | 15.435 | 11.343 | 1.932 | 1.665 |
+| P_fiz = 8 | | 10.359 | 10.139 | 2.304 | 1.898 |
+| P_mant = 16 | | 15.435 | 11.343 | 1.932 | 1.665 |
 
 **Tablo 2.3** incelendiğinde, az sayıda çok uzun zaman tabanlı yıldız bulunması dış paralelliğin çekirdekleri dolduramamasına yol açmaktadır. Bu nedenle süre tüm p değerlerinde 9.031–12.061 s bandında kalarak neredeyse hiç iyileşmemektedir. p=14 `dynamic,1`'de sürenin 12.061 s'ye çıkması, paralellik kazancı üretmeyen iş yüküne dinamik zamanlama ek yükünün binmesinden kaynaklandığı ve uzun eğrilerde iç paralelliğin (Z2/Z4) gereğini gösterdiğini düşünüdürmektedir.
 
@@ -110,9 +110,9 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 | Girdi | Dış dyn.: S | Dış dyn.: E | İç: S | İç: E | Son strateji: S | Son strateji: E |
 |---|---|---|---|---|---|---|
-| G1-ffi | 7.79 | 0.56 | | | | |
-| G2-karisik | 1.64 | 0.12 | | | | |
-| G3-uzun | 0.85 | 0.06| | | | |
+| G1-ffi | 5.061 | 0.633 | 3.878 | 0.485 | 4.717 | 0.590 |
+| G2-karisik | 2.157 | 0.270 | 4.260 | 0.533 | 4.639 | 0.580 |
+| G3-uzun | 1.097 | 0.137 | 4.827 | 0.603 | 4.779 | 0.597 |
 
 **Tablo 3** incelendiğinde, fiziksel çekirdek sayısında dış dinamik zamanlama `G1-ffi`'de güçlü hızlanma ($S = 7.79$, $E = 0.56$) üretirken, `G2-karisik`'te iş yükü dengesizliği kazancı sınırlamakta ($S = 1.64$, $E = 0.12$), `G3-uzun`'da ise paralellik kazancı sağlamayarak ($S = 0.85$, $E = 0.06$) iç paralelliğe geçiş ihtiyacı olduğunu göstermektedir. 
 
@@ -121,34 +121,34 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 | Girdi | yıldız/s | katlama hızı (10⁹ nokta·periyot/s) |
 |---|---|---|
-| G1-ffi | | |
-| G2-karisik | | |
-| G3-uzun | | |
+| G1-ffi | 30.457 | 0.629 |
+| G2-karisik | 2.167 | 1.393 |
+| G3-uzun | 0.527 | 1.481 |
 
 **Tablo 5. Karp–Flatt deneysel seri payı e = (1/S − 1/p) / (1 − 1/p)**
 
 | p | G2, son strateji: e | G3, iç: e | G3, iç + paralel detrend (İ4): e |
 |---|---|---|---|
-| 2 | | 0.3586 | 0.3451 |
-| 4 | | 0.1721 | 0.1917 |
-| 8 | | 0.1866 | 0.1454 |
-| P_fiz | | 0.1866 | 0.1454 |
+| 2 | 0.2264 | 0.1456 | -0.1504 |
+| 4 | 0.1392 | 0.0716 | 0.0640 |
+| 8 | 0.1035 | 0.0939 | 0.0618 |
+| P_fiz | 0.1035 | 0.0939 | 0.0618 |
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
 
 | Strateji | G1-ffi | G2-karisik | G3-uzun |
 |---|---|---|---|
-| Dış, `static` | 0.905 | 5.484 | |
-| Dış, `dynamic,1` | 0.788 | 5.614 | |
-| Dış, `guided` | 0.887 | 6.675 | |
-| Dış, LPT + `dynamic,1` (İ2) | 1.473 | 10.208 | 11.206 |
-| İç, chunk = 1 | 2.666 | 4.124 | 2.217 |
-| Dış, `static` | 0.905 | 5.484 | 9.816 |
-| Dış, `dynamic,1` | 0.788 | 5.614 | 12.061 |
-| Dış, `guided` | 0.887 | 6.675 | 11.410 |
-| İç, chunk = ____ | | | |
-| İç içe / task + taskloop (Z4) | | | |
-| İç + `simd` (İ1) | 1.139 | 3.110 | 1.604 |
+| Dış, `static` | 1.969 | 8.427 | 10.359 |
+| Dış, `dynamic,1` | 1.975 | 8.719 | 10.139 |
+| Dış, `guided` | 2.001 | 10.821 | 7.348 |
+| Dış, LPT + `dynamic,1` (İ2) | 2.490 | 11.118 | 17.023 |
+| İç, chunk = 1 | 2.577 | 4.414 | 2.304 |
+| Dış, `static` | 1.969 | 8.427 | 10.359 |
+| Dış, `dynamic,1` | 1.975 | 8.719 | 10.139 |
+| Dış, `guided` | 2.001 | 10.821 | 7.348 |
+| İç, chunk = ____ | 2.577 | 4.414 | 2.304 |
+| İç içe / task + taskloop (Z4) | 2.101 | 3.692 | 1.898 |
+| İç + `simd` (İ1) | 1.060 | 3.190 | 1.735 |
 
 Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Dış paralellik satırları farklı bir makinede ölçüldü. G3 seri medyanı 7.692556 s ile hesaplanan Karp–Flatt değeri 8 thread’de İ4 ile 0.1866 düzeyinden 0.1454 düzeyine indi. Bu değer senkronizasyon ve yük dengesizliğini de içerir.
 
@@ -189,8 +189,8 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 | Sürüm | S/N 5–10 | S/N 10–15 | S/N 15–25 | Tümü | Yanlış alarm | Süre (s), p = P_fiz |
 |---|---|---|---|---|---|---|
 | Seri referans | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | — |
-| Paralel (Z4 Task) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | Ölçülmedi |
-| Paralel + `--onbin 10` (İ3) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | Ölçülmedi |
+| Paralel (Z4 Task) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | 60,203055 |
+| Paralel + `--onbin 10` (İ3) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | 20,749485 |
 
 **İ3 – D kümesinde geri bulma.** Binlemesiz Task çıktısı 240 yıldızın tamamında seri referansla uyumluydu. Enjekte edilen 124 gezegenin aynı 95’i her iki paralel koşulda da bulundu (%76,61). Binleme sonrasında geri bulma oranı 0,00 yüzde puan değişti. Her iki koşulda da 70 sinyalsiz yıldız arasındaki tek yanlış alarm aynı yıldıza aitti (%1,43).
 
@@ -204,20 +204,20 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 
 | Alan | Sentetik prova | Gerçek sektör |
 |---|---|---|
-| Grup / sektör | | |
-| Dilimdeki TIC sayısı / indirilen / atlanan | | — |
-| Toplam nokta sayısı | | |
-| Süre (s), p = P_fiz | | |
-| Güçlü aday sayısı | | |
-| Bilinen TOI geri bulma (bulunan / dilimdeki) | | |
-| `yanlis_pozitif_adayi` / `incelenecek` | | |
+| Grup / sektör | 03 / sentetik | 03 / 61 |
+| Dilimdeki TIC sayısı / indirilen / atlanan | 100 / — / 0 | 719 / — / 0 |
+| Toplam nokta sayısı | 1.930.039 | 11.206.229 |
+| Süre (s), p = P_fiz | 37,734 | 126,447 |
+| Güçlü aday sayısı | 58 | 91 |
+| Bilinen TOI geri bulma (bulunan / dilimdeki) | 35/39 | 24/30 |
+| `yanlis_pozitif_adayi` / `incelenecek` | 12 / 13 | 53 / 18 |
 
 **Tablo 9. İnceleme formları özeti**
 
 | TIC | Periyot (g) | Derinlik (ppm) | SDE | Bayraklar | Grubun kararı | Diğer grubun kararı |
 |---|---|---|---|---|---|---|
-| | | | | | | |
-| | | | | | | |
+| 238785348 | 12,28072 | 14.334,7 | 9,7046 | | | |
+| 386262459 | 2,66701 | 13.118,6 | 8,8873 | | | |
 
 [Dilimde öne çıkan adaylar ve inceleme formlarındaki kararların gerekçesi.]
 
@@ -233,6 +233,7 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 |---|---|---|
 | Sena Nur Bakır (23\*\*\*491) | Z1, Z4-A, İ2, İ5 | Z1 ve Z4-A uygulamalarını ve ölçümlerini hazırladı; İ2 için LPT sıralaması ile dinamik dağıtım karşılaştırmasını gerçekleştirdi. |
 | Yasin Engin (23\*\*\*510) | Z3’te toplam ve deterministik argmax indirgemesi, Z4-B’de görev tabanlı periyot araması, İ3’te ışık eğrilerinin önceden binlenmesi | Z3 uygulamasını GCC ve Clang ile seri referansa karşı doğruladı, testleri Makefile üzerinden çalıştırılabilir hâle getirdi. Z4-B’de farklı periyot blok boyutlarını deneyip görev tabanlı sürümü iç içe paralel sürümle karşılaştırdı. İ3’te binlemenin çalışma süresine ve D kümesindeki geri bulma oranına etkisini ölçtü. |
+| Elharis (23\*\*\*009) | Z2, İ1, İ4 | Z2 kapsamında periyot döngüsünün paralelleştirilmesini, İ1 kapsamında SIMD optimizasyonunu ve İ4 kapsamında paralel detrend uygulamasını gerçekleştirdi. Yerel ortamda farklı iş parçacığı sayılarıyla performans ve doğruluk testlerini yürüttü. Hızlanma, verim ve Karp–Flatt ölçütlerini hesapladı. Z4-A ve Z4-B stratejilerini karşılaştırdı. |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
