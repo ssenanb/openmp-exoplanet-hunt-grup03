@@ -12,6 +12,19 @@ bls_seri: bls_seri.c $(BENCH)/bench.h
 
 bls_paralel_z4-1: bls_paralel_z4-1.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -DYONTEM_ADI=\"z4_nested\" -I$(BENCH) -o $@ $< -lm
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+
+../.cache/z3/test_indirgeme_gcc: ../test/z3_indirgeme.c bls_paralel_z3.c $(BENCH)/bench.h
+	mkdir -p ../.cache/z3
+	$(CC) $(CFLAGS) -UNDEBUG -I$(BENCH) -o $@ $< -lm
+
+test_z3: ../.cache/z3/test_indirgeme_gcc
+	OMP_PROC_BIND=close OMP_PLACES=cores $<
+
+bls_paralel: bls_paralel.c $(BENCH)/bench.h
+
+bls_paralel_z1: bls_paralel_z1.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
 bls_paralel_z3: bls_paralel_z3.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
