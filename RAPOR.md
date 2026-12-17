@@ -32,6 +32,10 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 **İ4 – Z2 üzerinde paralel detrend.** Her thread, ardışık bir zaman aralığının kayan medyanlarını kendi tamponu ve pencere sınırlarıyla hesapladı. Sonuçlar özgün indekslerine yazıldı. Tüm thread’ler bitince geçerli noktalar zaman sırasına göre sıkıştırıldı.
 
+![Şekil 1. OpenMP ile BLS aramasında iş dağıtımı](sekil/parallel_strategies.svg)
+
+![Şekil 2. Z3 deterministik argmax ve toplamlar](sekil/deterministic_reduction.svg)
+
 ## 3. Ölçüm ortamı
 
 **Tablo 1. Ölçüm ortamı**
@@ -60,6 +64,8 @@ Ayrı bir deneyde bu sürümü, her girdi için denenen iç içe paralellik ayar
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/z4_karsilastirma.csv)
 
 Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te iki yöntem birbirine yakındı ve önde olan yöntem turlar arasında değişti. Deney kayıtları sırasıyla `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
+
+[![Şekil 3. Z4 yöntem ve periyot blok boyutu seçimi](sekil/onizleme/z4_strategy_selection.svg)](sekil/z4_strategy_selection.pdf)
 
 
 **Tablo 2.1. Süre (s): T_seri = 9.994, girdi: G1-ffi.lcb , derleyici: gcc-13.3** 
@@ -112,6 +118,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 
 **Tablo 2.3** incelendiğinde, az sayıda fakat aşırı uzun ışık eğrisinden oluşan bu veri setinde dış paralellik çekirdekleri besleyemediği için ölçeklenememektedir (`P_mant = 16`'da `static 15.435 s`, `dynamic,1 11.343 s`). Buna karşın periyot düzeyindeki iç paralellik uzun taramaları parçalayarak süreyi`P_mant = 16`'da 1.932 s'ye çekerken, en yüksek hızlanma son strateji (Z4) ile elde edilmiştir.
 
+[![Şekil 4. G1, G2 ve G3 hızlanması](sekil/onizleme/scalability.svg)](sekil/scalability.pdf)
+
 
 **Tablo 3. Hızlanma S = T_seri / T_p ve verim E = S / p, p = P_fiz**
 
@@ -146,6 +154,8 @@ Görev tabanlı sürümü seçmemizde en belirgin farkı G2 oluşturdu. G3’te 
 | P_fiz = 8 | 0.1035 | 0.0939 | 0.0618 |
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo5_karp_flatt.csv)
+
+[![Şekil 5. Karp–Flatt deneysel seri payı](sekil/onizleme/karp_flatt.svg)](sekil/karp_flatt.pdf)
 
 
 **Tablo 6. Schedule ve strateji karşılaştırması, p = P_fiz, süre (s)**
@@ -211,6 +221,8 @@ Toplam 16 uçtan uca koşunun tamamı programın `--ref` kontrolünü geçti. Bu
 
 [İ3 deney betiği](test/i3_onbin.py) yerel `D-0i1tsui6` koşusunda `make -C kod test_i3_d I3_P=4` komutuyla çalıştırıldı. `tablo7.csv` ve `fark.csv` dosyaları koşunun sonuçlarını içerir.
 
+[![Şekil 6. İ3 önceden binleme karşılaştırması](sekil/onizleme/binning_tradeoff.svg)](sekil/binning_tradeoff.pdf)
+
 ## 6. Gerçek veri sonucu
 
 **Tablo 8. Dilim sonucu**
@@ -240,6 +252,8 @@ Gerçek veri ve öne çıkan aday değerlendirmesi yapıldığında, Grup 03 / S
 
 * **TIC 386262459 (P = 2,66701 g, derinlik 13.118,6 ppm, SDE = 8,8873)**: Kısa periyotlu ve yüksek derinlikli düzenli bir sinyal üretmektedir. Benzer şekilde geçiş profili ve gürültü/ikincil tutulma bayrakları üzerinden yanlış pozitif olasılığı değerlendirilerek nihai karar gerekçelendirilmiştir.
 
+
+![Şekil 7. Sektör 61 adaylarının geçiş çevresi](sekil/candidate_diagnostics.png)
 
 ## 7. Tartışma
 
