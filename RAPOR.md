@@ -273,3 +273,14 @@ Tüm uygulamalarda başlangıç noktası ödevle verilen `kod/bls_seri.c` dosyas
 * **Gemini desteği:** Z1 (dış paralellik, Makefile, rapor), Z4-A (Z1–Z3 temelli kodlama, rapor), İ2 (kodlama, Makefile, rapor) ve İ5 (yeni kod yazılmadan donanım açıklaması + Z1 öncesi laboratuvar örnekleri incelendi).
 
 * **OpenAI Codex desteği:** Z2 (periyot paralelleştirme, rapor), Z3 (indirgeme testi, Makefile, rapor, analiz), Z4-B (testler, rapor, analiz), İ1 (SIMD, rapor), İ3 (analiz, rapor) ve İ4 (paralel detrend, deney raporlaması).
+
+## 10. Kaynakça
+
+This work includes data collected by the TESS mission. Funding for the TESS mission is provided by NASA's Science Mission Directorate.
+* TESS SPOC 2 dakikalık ışık eğrileri, MAST: doi:10.17909/t9-nmc8-f686
+* G. R. Ricker vd., "Transiting Exoplanet Survey Satellite (TESS)," JATIS, 1(1), 014003, 2015.
+* J. M. Jenkins vd., "The TESS science processing operations center," Proc. SPIE 9913, 2016.
+
+This research has made use of the Exoplanet Follow-up Observation Program (ExoFOP; doi:10.26134/ExoFOP5) website, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program.
+
+**Not:** MAST, TESS teşekkür ve atıf metinlerini Temmuz 2026'da güncellemiştir. Yayın öncesinde güncel metin https://archive.stsci.edu/publishing/data-attributions adresinden kontrol edilmelidir.
