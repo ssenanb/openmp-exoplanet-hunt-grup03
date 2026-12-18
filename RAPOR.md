@@ -266,7 +266,7 @@ Gerçek veri ve öne çıkan aday değerlendirmesi yapıldığında, Grup 03 / S
 | Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
 |---|---|---|
 | Sena Nur Bakır (23\*\*\*491) | Z1, Z4-A, İ2, İ5 | Z1 ve Z4-A uygulamalarını ve ölçümlerini hazırladı; İ2 için LPT sıralaması ile dinamik dağıtım karşılaştırmasını gerçekleştirdi. |
-| Yasin Engin (23\*\*\*510) | Z3 (toplam ve deterministik argmax), Z4-B (görev tabanlı periyot araması), İ3 (önceden binleme) | Z3’ü GCC ve Clang ile seri referansa karşı doğruladı ve testleri Makefile’a ekledi. Z4-B’de blok boyutlarını denedi ve iç içe paralellikle karşılaştırdı. İ3’te binlemenin süreye ve geri bulmaya etkisini ölçtü. |
+| Yasin Engin (23\*\*\*510) | Z3, Z4-B, İ3 | Z3’ü GCC ve Clang ile seri referansa karşı doğruladı ve testleri Makefile’a ekledi. Z4-B’de blok boyutlarını denedi ve iç içe paralellikle karşılaştırdı. İ3’te binlemenin süreye ve geri bulmaya etkisini ölçtü. |
 | Elharis (23\*\*\*009) | Z2, İ1, İ4 | Z2 kapsamında periyot döngüsünün paralelleştirilmesini, İ1 kapsamında SIMD optimizasyonunu ve İ4 kapsamında paralel detrend uygulamasını gerçekleştirdi. Yerel ortamda farklı iş parçacığı sayılarıyla performans ve doğruluk testlerini yürüttü. Hızlanma, verim ve Karp–Flatt ölçütlerini hesapladı. Z4-A ve Z4-B stratejilerini karşılaştırdı. |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
@@ -287,7 +287,7 @@ Tüm uygulamalarda başlangıç noktası ödevle verilen `kod/bls_seri.c` dosyas
 
 **İ2.** LPT maliyet sıralaması ile `schedule(dynamic,1)` karşılaştırmasının kodlanması, Makefile hedefinin güncellenmesi ve rapor açıklamasında Gemini desteği kullanıldı.
 
-**İ3.** Test sonuçlarının analizinde ve raporun hazırlanmasında OpenAI Codex desteği kullanıldı.
+**İ3.** Binleme kodunu Yasin Engin yazdı. Test sonuçlarının analizinde ve raporun hazırlanmasında OpenAI Codex desteği kullanıldı.
 
 **İ4.** Paralel detrend uygulamasının geliştirilmesi ve ilgili deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
