@@ -287,7 +287,7 @@ Tüm uygulamalarda başlangıç noktası ödevle verilen `kod/bls_seri.c` dosyas
 
 **İ2.** LPT maliyet sıralaması ile `schedule(dynamic,1)` karşılaştırmasının kodlanması, Makefile hedefinin güncellenmesi ve rapor açıklamasında Gemini desteği kullanıldı.
 
-**İ3.** Binleme kodunu Yasin Engin yazdı. Testlerin ve raporun hazırlanmasında, ayrıca test sonuçlarının analizinde OpenAI Codex desteği kullanıldı.
+**İ3.** Test sonuçlarının analizinde ve raporun hazırlanmasında OpenAI Codex desteği kullanıldı.
 
 **İ4.** Paralel detrend uygulamasının geliştirilmesi ve ilgili deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
