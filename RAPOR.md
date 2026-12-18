@@ -169,7 +169,7 @@ Süreler, İ1 ve İ4 ayrı kaynak dosyalarına taşınmadan önce Z2 üzerinde a
 
 İ1 için Clang ile 8 thread’de G1, G2 ve G3 süreleri sırasıyla 2.421 s, 3.423 s ve 1.544 s oldu. İ1 derlemesinde `-fno-trapping-math` kullanıldı. GCC’nin `-fopt-info-vec` çıktısında faz indeksi ve kutu puanı döngüleri şöyle görünüyor.
 
-**Tablo 3** incelendiğinde, `G1-ffi`'de dengeli iş yükü sayesinde `dynamic,1` en iyi sonucu verirken `G2-karisik`'da `static` ve `dynamic,1` yakındır. `guided` üyük başlangıç blokları yüzünden geride kalır. `G3-uzun`'da az sayıdaki uzun yıldız dış paralelliği doyuramadığından `static` öne çıkar. Tüm girdilerde `LPT + dynamic,1` sıralama maliyeti ve bellek çekişmesiyle `dynamic,1`'in gerisindedir.
+**Tablo 6**’da 8 iş parçacığıyla yapılan dış paralellik ölçümlerinde G1’de `static` (1.969 s) ve `dynamic,1` (1.975 s) birbirine çok yakın sonuç verdi. G2’de en kısa süreyi `static` (8.427 s), G3’te ise `guided` (7.348 s) verdi. Her üç girdide de `LPT + dynamic,1` uygulaması `dynamic,1` ayarından daha uzun sürdü.
 
 ```text
 kod/bls_paralel_i1.c:217:34: optimized: loop vectorized using 32 byte vectors
