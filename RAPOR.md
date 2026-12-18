@@ -9,7 +9,7 @@
 
 ## 1. Özet
 
-Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgeme ve görev tabanlı arama için OpenMP yaklaşımları incelendi. Z4-B’de ortak kullanım için 512 periyotluk görev blokları seçildi; yerel sekiz iş parçacıklı karşılaştırmada bu ayar G1 ve G2’de öne çıktı, G3’te ise sıralama ölçüm turuna göre değişti. D kümesindeki 124 enjekte gezegenin 95’i geri bulundu (%76,61); 10 dakikalık önceden binleme bu oranı değiştirmedi. G2 için son stratejinin `p = P_fiz` ölçümü ve Sektör 61 dilimindeki güçlü aday sayısı henüz raporlanabilir ölçüm kaydında bulunmadığından, bu iki sonuç burada verilmemiştir.
+Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgeme ve görev tabanlı arama için OpenMP yaklaşımları incelendi. Z4-B’de ortak kullanım için 512 periyotluk görev blokları seçildi; yerel sekiz iş parçacıklı karşılaştırmada bu ayar G1 ve G2’de öne çıktı, G3’te ise sıralama ölçüm turuna göre değişti. D kümesindeki 124 enjekte gezegenin 95’i geri bulundu (%76,61); 10 dakikalık önceden binleme bu oranı değiştirmedi. G2’de son strateji (Z4), 8 iş parçacığıyla (`p = P_fiz`) kendi seri referansına göre 4,639 kat hızlanma sağladı. Sektör 61’in Grup 03’e ayrılan diliminde 91 güçlü aday bulundu.
 
 
 ## 2. Paralelleştirme stratejisi
@@ -163,7 +163,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 
 [Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo6_strateji.csv)
 
-Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Dış paralellik satırları farklı bir makinede ölçüldü. G3 seri medyanı 7.692556 s ile hesaplanan Karp–Flatt değeri 8 thread’de İ4 ile 0.1866 düzeyinden 0.1454 düzeyine indi. Bu değer senkronizasyon ve yük dengesizliğini de içerir.
+Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Tablo 6’daki dış paralellik (Z1) satırları da aynı makinede ölçüldü. G3’te 8 thread ile hesaplanan Karp–Flatt değeri, iç paralellikte 0.0939 iken paralel detrend (İ4) ile 0.0618’e düştü. Bu değer senkronizasyon ve yük dengesizliğinin etkilerini de içerir.
 
 Süreler, İ1 ve İ4 ayrı kaynak dosyalarına taşınmadan önce Z2 üzerinde ayrı ayrı ölçüldü. G3’te 8 thread ile GCC medyanı paralel detrend uygulandığında 2.217 s’den 1.940 s’ye düştü. Clang ile aynı karşılaştırmada 2.256 s ve 1.745 s ölçüldü.
 
