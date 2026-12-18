@@ -277,17 +277,17 @@ Tüm uygulamalarda başlangıç noktası ödevle verilen `kod/bls_seri.c` dosyas
 
 **Z2.** Periyot döngüsünün paralelleştirilmesi ve bu adıma ilişkin rapor açıklamasının hazırlanmasında OpenAI Codex desteği kullanıldı.
 
-**Z3.** İndirgeme kodu, test, Makefile hedefleri, sonuç analizi ve rapor için OpenAI Codex desteği kullanıldı.
+**Z3.** İndirgeme kodunu Yasin Engin yazdı. İndirgeme testinin, Makefile hedeflerinin ve raporun hazırlanmasında, ayrıca test sonuçlarının analizinde OpenAI Codex desteği kullanıldı.
 
 **Z4-A.** İç içe `parallel for` uygulamasının kodlanması ve rapor metninin hazırlanmasında Gemini desteği kullanıldı. Geliştirme sırasında Z1, Z2 ve Z3 uygulamalarındaki paralellik ve indirgeme yapıları temel alındı. Kodlama ve rapor metinlerinin oluşturulmasında Gemini desteği kullanıldı.
 
-**Z4-B.** Görev tabanlı aramanın kodu, testleri, sonuç analizi ve raporu için OpenAI Codex desteği kullanıldı.
+**Z4-B.** Görev tabanlı arama kodunu Yasin Engin yazdı. Testlerin ve raporun hazırlanmasında, ayrıca test sonuçlarının analizinde OpenAI Codex desteği kullanıldı.
 
 **İ1.** SIMD taramasının geliştirilmesi ve rapor açıklamasında OpenAI Codex desteği kullanıldı.
 
 **İ2.** LPT maliyet sıralaması ile `schedule(dynamic,1)` karşılaştırmasının kodlanması, Makefile hedefinin güncellenmesi ve rapor açıklamasında Gemini desteği kullanıldı.
 
-**İ3.** Binleme kodu, testleri, sonuç analizi ve raporu için OpenAI Codex desteği kullanıldı.
+**İ3.** Binleme kodunu Yasin Engin yazdı. Testlerin ve raporun hazırlanmasında, ayrıca test sonuçlarının analizinde OpenAI Codex desteği kullanıldı.
 
 **İ4.** Paralel detrend uygulamasının geliştirilmesi ve ilgili deneylerin raporlanmasında OpenAI Codex desteği kullanıldı.
 
