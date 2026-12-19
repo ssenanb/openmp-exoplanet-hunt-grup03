@@ -55,12 +55,14 @@ Ayrı bir deneyde 512’lik Task sürümü, her girdi için denenen en hızlı i
 | Görev tabanlı, 512 periyot/blok | 2,101 | 3,692 | 1,898 |
 | İç içe paralellik | 2,151 | 4,050 | 2,145 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/z4_karsilastirma.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv) — Bu arşiv ayrı bir ölçüm oturumuna aittir. Yukarıdaki iki turluk karşılaştırmanın ham kayıtları arşivde yoktur.
 
 Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı ve önde olan yöntem tura göre değişti. Deney kayıtları `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
 
 [![Şekil 3. Z4 yöntem ve periyot blok boyutu seçimi](sekil/onizleme/z4_strategy_selection.svg)](sekil/z4_strategy_selection.pdf)
 
+
+Tablo 2–6 altındaki bağlantılar, 13 Aralık’ta kaydedilen 199 özgün ölçüm satırını açar. Her süre beş tekrarın medyanıdır. Arşiv seri referansları içermez ve Z4 ile İ2 için tablolardaki tüm değerleri doğrulamaya yetmez.
 
 **Tablo 2.1. Süre (s): T_seri = 9.994, girdi: G1-ffi.lcb , derleyici: gcc-13.3** 
 
@@ -74,7 +76,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | P_fiz = 8 | | 1.969 | 1.975 | 2.577 | 2.101 |
 | P_mant = 16 | | 1.867 | 1.879 | 2.341 | 1.912 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
 **Tablo 2.1** incelendiğinde, tüm stratejiler `P_fiz = 8` seviyesine kadar belirgin hızlanma sağlarken `P_mant = 16`'da kazanım doyuma ulaşmaktadır. Dengeli iş yükü nedeniyle en iyi sonuçlar dış paralellikte elde edilmiştir. Periyot düzeyindeki iç paralellik ise tekrarlı paralel bölge ve indirgeme ek yükü yüzünden en yavaş yöntem olmuştur. Son strateji, G1 üzerinde dış paralelliğe oldukça yakın bir performans sergilemiştir.
 
@@ -91,7 +93,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | P_fiz = 8 | | 8.427 | 8.719 | 4.414 | 3.692 |
 | P_mant = 16 | | 8.686 | 10.349 | 3.844 | 2.815 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
 **Tablo 2.2** incelendiğinde, dış paralellik `P_fiz = 8` sonrasında doyuma ulaşıp yavaşlamaktadır. Periyot düzeyindeki iç paralellik uzun yıldızları bölerek süreyi `P_mant = 16`'da 3.844 s'ye indirirken, en iyi performans dış ve iç paralelliği birlikte kullanan son strateji (Z4) ile elde edilmiştir.
 
@@ -108,7 +110,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | P_fiz = 8 | | 10.359 | 10.139 | 2.304 | 1.898 |
 | P_mant = 16 | | 15.435 | 11.343 | 1.932 | 1.665 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo2_sureler.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
 **Tablo 2.3** incelendiğinde, dış paralellik çekirdekleri besleyemediği için ölçeklenememektedir (`P_mant = 16`'da `static 15.435 s`, `dynamic,1 11.343 s`). Buna karşın periyot düzeyindeki iç paralellik uzun taramaları parçalayarak süreyi`P_mant = 16`'da 1.932 s'ye çekerken, en yüksek hızlanma son strateji (Z4) ile elde edilmiştir.
 
@@ -123,7 +125,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | G2-karisik | 2.157 | 0.270 | 4.260 | 0.533 | 4.639 | 0.580 |
 | G3-uzun | 1.097 | 0.137 | 4.827 | 0.603 | 4.779 | 0.597 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo3_hizlanma_verim.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
 **Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
@@ -133,7 +135,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | G2-karisik | 2.167 | 1.393 |
 | G3-uzun | 0.527 | 1.481 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo4_verim_hizi.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
 **Tablo 5. Karp–Flatt deneysel seri payı e = (1/S − 1/p) / (1 − 1/p)**
 
@@ -144,7 +146,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | 8 | 0.1035 | 0.0939 | 0.0618 |
 | P_fiz = 8 | 0.1035 | 0.0939 | 0.0618 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo5_karp_flatt.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
 [![Şekil 5. Karp–Flatt deneysel seri payı](sekil/onizleme/karp_flatt.svg)](sekil/karp_flatt.pdf)
 
@@ -161,7 +163,7 @@ Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı v
 | İç içe / task + taskloop (Z4) | 2.101 | 3.692 | 1.898 |
 | İç + `simd` (İ1) | 1.060 | 3.190 | 1.735 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo6_strateji.csv)
+[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv) — Arşivdeki İ2 ve Z4 süreleri tablodaki değerlerden farklıdır.
 
 Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Tablo 6’daki dış paralellik (Z1) satırları da aynı makinede ölçüldü. G3’te 8 thread ile hesaplanan Karp–Flatt değeri, iç paralellikte 0.0939 iken paralel detrend (İ4) ile 0.0618’e düştü. Bu değer senkronizasyon ve yük dengesizliğinin etkilerini de içerir.
 
@@ -204,7 +206,7 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 | Paralel (Z4 Task) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | 60,203055 |
 | Paralel + `--onbin 10` (İ3) | 12/27 | 31/36 | 52/61 | 95/124 | 1/70 | 20,749485 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo7_dogruluk.csv)
+[D doğrulama kümesi adayları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/D_adaylar.csv)
 
 **İ3 – D kümesinde geri bulma.** Binlemesiz Task çıktısı 240 yıldızda seri referansla uyumluydu. Her iki koşulda aynı 95/124 gezegen bulundu (%76,61) ve aynı yıldızda yanlış alarm oluştu (1/70, %1,43).
 
@@ -228,7 +230,7 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 | Bilinen TOI geri bulma (bulunan / dilimdeki) | 35/39 | 24/30 |
 | `yanlis_pozitif_adayi` / `incelenecek` | 12 / 13 | 53 / 18 |
 
-[Ölçüm özeti (CSV)](sonuc/yerel-olcumler/tablo8_gercek_veri.csv)
+[Sentetik prova adayları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/prova_grup03.csv) · [Sektör 61 adayları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/adaylar_grup03_s61.csv)
 
 **Tablo 9. İnceleme formları özeti**
 
