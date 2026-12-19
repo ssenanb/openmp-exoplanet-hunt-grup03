@@ -234,17 +234,33 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 
 | TIC | Periyot (g) | Derinlik (ppm) | SDE | Bayraklar | Grubun kararı | Diğer grubun kararı |
 |---|---|---|---|---|---|---|
-| 238785348 | 12,28072 | 14.334,7 | 9,7046 | | | |
-| 386262459 | 2,66701 | 13.118,6 | 8,8873 | | | |
+| 238785348 | 12,28072 | 14.334,7 | 9,7046 | Yok | [Belirsiz](inceleme/TIC_238785348.md) | Bekleniyor |
+| 386262459 | 2,66701 | 13.118,6 | 8,8873 | Yok | [Örten çift yıldız](inceleme/TIC_386262459.md) | Bekleniyor |
+| 255590987 | 1,29523 | 18.685,8 | 7,3995 | Yok | [Yıldız değişkenliği olası](inceleme/TIC_255590987.md) | Bekleniyor |
+| 813529007 | 4,02857 | 5.589,1 | 7,2704 | Yok | [Belirsiz](inceleme/TIC_813529007.md) | Bekleniyor |
 
-Gerçek veri ve öne çıkan aday değerlendirmesi yapıldığında, Grup 03 / Sektör 61 gerçek veri diliminde analiz p = P_fiz'de 126,447 s sürmüş; 30 bilinen TOI'nin 24'ü (%80) geri bulunarak sentetik provadaki yüksek duyarlılık gerçek veride de korunmuştur. Tespit edilen 91 güçlü aday içinden 53'ü `yanlis_pozitif_adayi`, 18'i `incelenecek` olarak sınıflandırılmıştır. İnceleme formlarında öne çıkan iki aday:
+Grup 03’ün [18 ön değerlendirmesinde](inceleme/) 9 aday belirsiz kaldı, 6 adayda aletsel etki veya yıldız değişkenliği, 3 adayda örten çift yıldız olasılığı öne çıktı. Tablo 9 için otomatik bayrak almayan dört örnek seçildi. Bu örnekler eksik gözlemlerin, katalog eşleşmesinin, yıldız değişkenliğinin ve komşu yıldızdan gelen ışığın kararı nasıl etkilediğini gösteriyor.
 
-* **TIC 238785348 (P = 12,28072 g, derinlik 14.334,7 ppm, SDE = 9,7046)**: Yüksek SDE ve belirgin geçiş derinliği nedeniyle güçlü bir sinyal sunmaktadır ancak ~%1,4'lük derinlik büyük bir gölgeleyiciye de işaret edebileceğinden kesin gezegen kararı öncesinde inceleme formundaki ek bayrak ve şekil kontrolleri dikkate alınmalıdır.
+* **TIC 238785348.** İlk geçiş penceresinde yalnızca bir ölçüm vardı. Katlanmış eğride belirgin bir düşüş seçilemedi ve tek–çift geçiş derinlikleri karşılaştırılamadı.
+* **TIC 386262459.** Sekiz düşüşün katlanmış profili V biçimindeydi. BLS periyodu, [TESS Örten Çift Yıldız Kataloğu’ndaki](https://tessebs.villanova.edu/386262459) 2,66723028 günlük değerden yalnızca %0,0082 daha kısaydı.
+* **TIC 255590987.** Parlaklık geniş minimumun iki yanında da değişmeye devam etti. Faz 0,5’teki parlaklık artışı da yıldız değişkenliği yorumunu destekledi.
+* **TIC 813529007.** Yeterli ölçüm bulunan beş pencerenin tamamında düşüş görüldü. Ancak 2,95″ uzaktaki daha parlak komşu nedeniyle sinyalin hangi yıldızdan geldiği belirlenemedi.
 
-* **TIC 386262459 (P = 2,66701 g, derinlik 13.118,6 ppm, SDE = 8,8873)**: Kısa periyotlu ve yüksek derinlikli düzenli bir sinyal üretmektedir. Benzer şekilde geçiş profili ve ikincil tutulma bayrakları üzerinden yanlış pozitif olasılığı değerlendirilerek nihai karar gerekçelendirilmiştir.
+![TIC 238785348 için dört panelli tanı grafiği](inceleme/TIC_238785348.png)
 
+*Şekil 7(a). TIC 238785348 inceleme formundaki tanı grafiği.*
 
-![Şekil 7. Sektör 61 adaylarının geçiş çevresi](sekil/candidate_diagnostics.png)
+![TIC 386262459 için dört panelli tanı grafiği](inceleme/TIC_386262459.png)
+
+*Şekil 7(b). TIC 386262459 inceleme formundaki tanı grafiği.*
+
+![TIC 255590987 için dört panelli tanı grafiği](inceleme/TIC_255590987.png)
+
+*Şekil 7(c). TIC 255590987 inceleme formundaki tanı grafiği.*
+
+![TIC 813529007 için dört panelli tanı grafiği](inceleme/TIC_813529007.png)
+
+*Şekil 7(d). TIC 813529007 inceleme formundaki tanı grafiği.*
 
 ## 7. Tartışma
 
