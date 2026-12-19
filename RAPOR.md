@@ -170,9 +170,9 @@ Aşağıdaki tablo ayrı bir oturuma aittir.
 
 Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Tablo 6’daki dış paralellik (Z1) satırları da aynı makinede ölçüldü. G3’te 8 thread ile hesaplanan Karp–Flatt değeri, iç paralellikte 0.0939 iken paralel detrend (İ4) ile 0.0618’e düştü. Bu değer senkronizasyon ve yük dengesizliğinin etkilerini de içerir.
 
-Süreler, İ1 ve İ4 ayrı kaynak dosyalarına taşınmadan önce Z2 üzerinde ayrı ayrı ölçüldü. G3’te 8 thread ile GCC medyanı paralel detrend uygulandığında 2.217 s’den 1.940 s’ye düştü. Clang ile aynı karşılaştırmada 2.256 s ve 1.745 s ölçüldü.
+Süreler, İ1 ve İ4 ayrı kaynak dosyalarına taşınmadan önce Z2 üzerinde ayrı ayrı ölçüldü. [G3’te 8 thread ile GCC medyanı](sonuc/z2-i1-i4/olcumler.csv) paralel detrend uygulandığında 2.217 s’den 1.940 s’ye düştü. Clang ile aynı karşılaştırmada 2.256 s ve 1.745 s ölçüldü.
 
-İ1 için Clang ile 8 thread’de G1, G2 ve G3 süreleri sırasıyla 2.421 s, 3.423 s ve 1.544 s oldu. İ1 derlemesinde `-fno-trapping-math` kullanıldı. GCC’nin `-fopt-info-vec` çıktısında faz indeksi ve kutu puanı döngüleri şöyle görünüyor.
+[İ1 için Clang ile 8 thread’de G1, G2 ve G3 süreleri](sonuc/z2-i1-i4/olcumler.csv) sırasıyla 2.421 s, 3.423 s ve 1.544 s oldu. İ1 derlemesinde `-fno-trapping-math` kullanıldı. GCC’nin `-fopt-info-vec` çıktısında faz indeksi ve kutu puanı döngüleri şöyle görünüyor.
 
 **Tablo 6**’da 8 iş parçacığıyla yapılan dış paralellik ölçümlerinde G1’de `static` (1.969 s) ve `dynamic,1` (1.975 s) birbirine çok yakın sonuç verdi. G2’de en kısa süreyi `static` (8.427 s), G3’te ise `guided` (7.348 s) verdi. Her üç girdide de `LPT + dynamic,1` uygulaması `dynamic,1` ayarından daha uzun sürdü.
 
