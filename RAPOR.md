@@ -48,7 +48,7 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 **Z4-B – Blok boyutu ve yöntem seçimi.** GCC 11.4 ile sekiz iş parçacığında 256 ve 512 periyotluk bloklar iki turda ters sırayla denendi. G2’de tur medyanları 256 için 9,732 ve 8,029 s, 512 için 3,256 ve 2,712 s oldu. 512, G1 ve G2’de iki turda da öndeydi. G3’te sıralama değişti. Ortak blok boyutu 512 seçildi.
 
-[Z4-A ve Z4-B özgün ölçüm kayıtları (CSV)](sonuc/yerel-olcumler/z4_bench.csv) sanal makinedeki iki tura aittir. `bench.h` her turda bir ısınmanın ardından beş ölçümün medyanını kaydetti. Z4-A satırları özgün dosyada `z3_indirgeme` etiketiyle yer alıyor. [Tur ve ekip ayarları (CSV)](sonuc/yerel-olcumler/z4_iki_tur.csv) aynı sırayla ve zaman damgasıyla verilmiştir.
+[Raw veri (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/yerel-olcumler/z4_bench.csv)
 
 Aşağıdaki tablo ayrı bir oturuma aittir.
 
