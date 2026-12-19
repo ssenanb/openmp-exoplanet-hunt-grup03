@@ -48,16 +48,16 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 **Z4-B – Blok boyutu ve yöntem seçimi.** GCC 11.4 ile sekiz iş parçacığında 256 ve 512 periyotluk bloklar iki turda ters sırayla denendi. G2’de tur medyanları 256 için 9,732 ve 8,029 s, 512 için 3,256 ve 2,712 s oldu. 512, G1 ve G2’de iki turda da öndeydi. G3’te sıralama değişti. Ortak blok boyutu 512 seçildi.
 
-Ayrı bir deneyde 512’lik Task sürümü, her girdi için denenen en hızlı iç içe paralellik ayarıyla karşılaştırıldı. Sekiz iş parçacığıyla, tur başına bir ısınma ve beş ölçüm yapıldı. Tabloda iki tur medyanının ortalaması verildi.
+[Z4-A ve Z4-B karşılaştırma özeti (CSV)](sonuc/yerel-olcumler/z4_karsilastirma.csv) sekiz iş parçacığında 512 periyotluk Task sürümü ile iç içe paralelliğin her girdideki en hızlı ayarını gösterir.
 
 | Yerel karşılaştırma (s) | G1 | G2 | G3 |
 |---|---:|---:|---:|
 | Görev tabanlı, 512 periyot/blok | 2,101 | 3,692 | 1,898 |
 | İç içe paralellik | 2,151 | 4,050 | 2,145 |
 
-[13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv) — Bu arşiv ayrı bir ölçüm oturumuna aittir. Yukarıdaki iki turluk karşılaştırmanın ham kayıtları arşivde yoktur.
+Tabloda Task sürümünün en büyük süre kazancı G2’de görüldü. Tablodaki süreler iki tur medyanının ortalaması olarak raporlandı. Özgün tur kayıtları bulunamadığı için bu ortalamalar doğrulanamadı. [13 Aralık G1–G3 ölçümleri (CSV)](sonuc/olcumler.csv) ayrı bir oturuma aittir.
 
-Task sürümü en büyük farkı G2’de sağladı. G3’te süreler yakındı ve önde olan yöntem tura göre değişti. Deney kayıtları `z4-esit-651IUHyV/sonuclar.csv` ve `nested-tarama-xyZWF3zw/sureler.csv` dosyalarındadır.
+[Sanal makinedeki iki turluk Z4-A ve Z4-B deneyi (CSV)](sonuc/yerel-olcumler/z4_iki_tur.csv) farklı bir oturumda yapıldı. Her ayar için bir ısınma ve beş ölçümden sonra tur medyanı kaydedildi. İkinci turda çalışma sırası tersine çevrildi. G3’te en hızlı yöntem tura göre değişti.
 
 [![Şekil 3. Z4 yöntem ve periyot blok boyutu seçimi](sekil/onizleme/z4_strategy_selection.svg)](sekil/z4_strategy_selection.pdf)
 
