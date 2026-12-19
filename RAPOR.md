@@ -65,7 +65,7 @@ Aşağıdaki tablo ayrı bir oturuma aittir.
 [![Şekil 3. Z4 yöntem ve periyot blok boyutu seçimi](sekil/onizleme/z4_strategy_selection.svg)](sekil/z4_strategy_selection.pdf)
 
 
-Tablo 2–6 altındaki bağlantılar, 13 Aralık’ta kaydedilen 199 özgün ölçüm satırını açar. Her süre beş tekrarın medyanıdır. Arşiv seri referansları içermez ve Z4 ile İ2 için tablolardaki tüm değerleri doğrulamaya yetmez.
+13 Aralık arşivinde 199 paralel ölçüm ve G1, G2, G3 için GCC 13.3 ve Clang 18.1 ile alınan 6 seri referans bulunur. Her süre beş tekrarın medyanıdır. Bu arşiv tek başına Z4 ve İ2 için tablolardaki tüm değerleri doğrulamaya yetmez.
 
 **Tablo 2.1. Süre (s): T_seri = 9.994, girdi: G1-ffi.lcb , derleyici: gcc-13.3** 
 

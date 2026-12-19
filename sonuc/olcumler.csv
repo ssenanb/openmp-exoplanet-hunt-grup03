@@ -1,4 +1,10 @@
 problem,yontem,girdi,p,derleyici,places,bind,sure_s,metrik_adi,metrik,dogru,makine,zaman
+kolektif_otegezegen,seri,G3-uzun.lcb,1,gcc-13.3,cores,close,11.123755,yildiz/s,0.0898977,1,lenovo,2026-12-13T17:16:54
+kolektif_otegezegen,seri,G1-ffi.lcb,1,gcc-13.3,cores,close,9.993803,yildiz/s,6.40397,1,lenovo,2026-12-13T17:17:55
+kolektif_otegezegen,seri,G2-karisik.lcb,1,gcc-13.3,cores,close,18.803699,yildiz/s,0.425448,1,lenovo,2026-12-13T17:19:39
+kolektif_otegezegen,seri,G1-ffi.lcb,1,clang-18.1,cores,close,7.771416,yildiz/s,8.23531,1,lenovo,2026-12-13T19:11:38
+kolektif_otegezegen,seri,G2-karisik.lcb,1,clang-18.1,cores,close,13.019140,yildiz/s,0.61448,1,lenovo,2026-12-13T19:15:46
+kolektif_otegezegen,seri,G3-uzun.lcb,1,clang-18.1,cores,close,10.846639,yildiz/s,0.0921945,1,lenovo,2026-12-13T19:24:21
 kolektif_otegezegen,i1,G1-ffi.lcb,8,clang-18.1,cores,close,2.309820,yildiz/s,27.7078,1,lenovo,2026-12-13T19:13:52
 kolektif_otegezegen,i1,G2-karisik.lcb,8,clang-18.1,cores,close,2.894023,yildiz/s,2.76432,1,lenovo,2026-12-13T19:20:23
 kolektif_otegezegen,i1,G3-uzun.lcb,8,clang-18.1,cores,close,1.345891,yildiz/s,0.743002,1,lenovo,2026-12-13T19:26:52
