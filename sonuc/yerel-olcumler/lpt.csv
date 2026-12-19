@@ -1,0 +1,7 @@
+problem,yontem,girdi,p,derleyici,places,bind,sure_s,metrik_adi,metrik,dogru,makine,zaman
+kolektif_otegezegen,sena_lpt,G1-ffi.lcb,8,gcc-13.3,cores,close,2.489547,yildiz/s,25.7075,1,lenovo,2026-12-14T00:43:07
+kolektif_otegezegen,sena_lpt,G2-karisik.lcb,8,gcc-13.3,cores,close,11.117615,yildiz/s,0.719579,1,lenovo,2026-12-14T00:44:13
+kolektif_otegezegen,sena_lpt,G3-uzun.lcb,8,gcc-13.3,cores,close,17.023432,yildiz/s,0.0587426,1,lenovo,2026-12-14T00:45:33
+kolektif_otegezegen,sena_lpt,G1-ffi.lcb,8,clang-18.1,cores,close,2.054402,yildiz/s,31.1526,1,lenovo,2026-12-14T00:45:46
+kolektif_otegezegen,sena_lpt,G2-karisik.lcb,8,clang-18.1,cores,close,7.737421,yildiz/s,1.03394,1,lenovo,2026-12-14T00:46:35
+kolektif_otegezegen,sena_lpt,G3-uzun.lcb,8,clang-18.1,cores,close,9.197801,yildiz/s,0.108722,1,lenovo,2026-12-14T00:47:28

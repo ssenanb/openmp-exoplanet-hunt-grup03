@@ -168,6 +168,8 @@ Aşağıdaki tablo ayrı bir oturuma aittir.
 
 [13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv) — Arşivdeki İ2 ve Z4 süreleri tablodaki değerlerden farklıdır.
 
+Tablo 6’daki İ2 satırı, [14 Aralık 2026 tarihli özgün LPT kayıtlarındaki (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/yerel-olcumler/lpt.csv) üç GCC 13.3 ölçümüne dayanır (`sena_lpt`, `p=8`).
+
 Tablo 5 ve 6’daki iç paralellik sonuçları yerel GCC ölçümleridir (`dynamic,1`, P_fiz = 8). Tablo 6’daki dış paralellik (Z1) satırları da aynı makinede ölçüldü. G3’te 8 thread ile hesaplanan Karp–Flatt değeri, iç paralellikte 0.0939 iken paralel detrend (İ4) ile 0.0618’e düştü. Bu değer senkronizasyon ve yük dengesizliğinin etkilerini de içerir.
 
 Süreler, İ1 ve İ4 ayrı kaynak dosyalarına taşınmadan önce Z2 üzerinde ayrı ayrı ölçüldü. [G3’te 8 thread ile GCC medyanı](sonuc/z2-i1-i4/olcumler.csv) paralel detrend uygulandığında 2.217 s’den 1.940 s’ye düştü. Clang ile aynı karşılaştırmada 2.256 s ve 1.745 s ölçüldü.
