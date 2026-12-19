@@ -248,22 +248,6 @@ Grup 03’ün [18 ön değerlendirmesinde](inceleme/) 9 aday belirsiz kaldı, 6 
 * **TIC 255590987.** Parlaklık geniş minimumun iki yanında da değişmeye devam etti. Faz 0,5’teki parlaklık artışı da yıldız değişkenliği yorumunu destekledi.
 * **TIC 813529007.** Yeterli ölçüm bulunan beş pencerenin tamamında düşüş görüldü. Ancak 2,95″ uzaktaki daha parlak komşu nedeniyle sinyalin hangi yıldızdan geldiği belirlenemedi.
 
-![TIC 238785348 için dört panelli tanı grafiği](inceleme/TIC_238785348.png)
-
-*Şekil 7(a). TIC 238785348 inceleme formundaki tanı grafiği.*
-
-![TIC 386262459 için dört panelli tanı grafiği](inceleme/TIC_386262459.png)
-
-*Şekil 7(b). TIC 386262459 inceleme formundaki tanı grafiği.*
-
-![TIC 255590987 için dört panelli tanı grafiği](inceleme/TIC_255590987.png)
-
-*Şekil 7(c). TIC 255590987 inceleme formundaki tanı grafiği.*
-
-![TIC 813529007 için dört panelli tanı grafiği](inceleme/TIC_813529007.png)
-
-*Şekil 7(d). TIC 813529007 inceleme formundaki tanı grafiği.*
-
 ## 7. Tartışma
 
 G2’de deneme sırasını ters çevirdiğimiz iki turda da 512 periyotluk blok daha kısa sürdü. Ortak blok boyutunu bu tekrarlanan kazanca dayanarak seçtik (Şekil 3). G3’te hem blok boyutlarının hem de Z4 yöntemlerinin sıralaması turlar arasında değişti.
