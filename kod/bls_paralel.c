@@ -9,11 +9,11 @@
  *   4. SDE = (SR_max - ort(SR)) / std(SR) ve aday özellikleri (derinlik, S/N, tek/çift derinlik,
  *      ikincil tutulma derinliği, gözlenen geçiş sayısı).
  *
- * Z4-B: LPT sıralaması, görev tabanlı detrend ve periyot taraması, SIMD katlama.
+ * Z4-B + İ4: Yıldızlar, detrend blokları ve periyot blokları OpenMP görevleriyle işlenir.
  *
  * Derleme : make bls_paralel
  * Çalıştırma:
- *   ./bls_paralel -i test.lcb -o adaylar_seri.csv                 (tek koşu, süre yazar)
+ *   ./bls_paralel -i test.lcb -o adaylar.csv                      (tek koşu, süre yazar)
  *   ./bls_paralel -i test.lcb -o adaylar.csv --olc                (bench.h: 1 ısınma + 5 tekrar, CSV'ye kayıt)
  *   ./bls_paralel -i test.lcb -o adaylar.csv --ref adaylar_seri.csv   (referansla karşılaştır)
  */
@@ -27,7 +27,7 @@
 #include "bench.h"
 
 #ifndef YONTEM_ADI
-#define YONTEM_ADI "z4_task_lpt_simd_i4"
+#define YONTEM_ADI "z4_task_i4"
 #endif
 
 /* Blok boyutu deneyde -DZ4_BLOK_BOYU=N ile değiştirilebilir. */
@@ -213,14 +213,6 @@ static int izgara(const Ayar *a, double taban, double *fmin, double *lnadim)
     return (int)floor(log((1.0 / a->pmin) / *fmin) / *lnadim) + 1;
 }
 
-static inline int faz_kutusu(double t, double t_ref, double f, double nbf, int nb)
-{
-    double u = (t - t_ref) * f;
-    u -= floor(u);
-    int b = (int)(u * nbf);
-    return b >= nb ? nb - 1 : b;
-}
-
 /* Tek periyot için BLS: en iyi güç (s^2 / (r (N - r))), başlangıç kutusu ve süre indeksi. */
 static double bls_periyot(const double *tt, const float *x, int m, double P, const Ayar *a,
                           Tampon *tb, int *j_en, int *d_en, double *s_en, double *r_en)
@@ -232,19 +224,14 @@ static double bls_periyot(const double *tt, const float *x, int m, double P, con
     memset(S, 0, (size_t)(nb + kmax + 1) * sizeof(double));
     memset(C, 0, (size_t)(nb + kmax + 1) * sizeof(double));
 
-    /* İ1: indeksler bağımsız, aynı kutuya eklemeler sıralı. */
-    enum { PARCA = 512 };
-    int indeks[PARCA];
-    for (int bas = 0; bas < m; bas += PARCA) {
-        int adet = m - bas < PARCA ? m - bas : PARCA;
-        #pragma omp simd
-        for (int i = 0; i < adet; i++)
-            indeks[i] = faz_kutusu(tt[bas + i], t_ref, f, nbf, nb);
-        for (int i = 0; i < adet; i++) {
-            int b = indeks[i] + 1;
-            S[b] += x[bas + i];
-            C[b] += 1.0;
-        }
+    /* Her noktayı fazına karşılık gelen kutuya ekle. */
+    for (int i = 0; i < m; i++) {
+        double u = (tt[i] - t_ref) * f;
+        u -= floor(u);
+        int b = (int)(u * nbf);
+        if (b >= nb) b = nb - 1;
+        S[b + 1] += x[i];
+        C[b + 1] += 1.0;
     }
     /* Halka sarması için ilk kmax kutuyu sona kopyala, sonra önek toplamı al. */
     for (int b = 0; b < kmax; b++) { S[nb + 1 + b] = S[1 + b]; C[nb + 1 + b] = C[1 + b]; }
@@ -252,25 +239,6 @@ static double bls_periyot(const double *tt, const float *x, int m, double P, con
 
     const double N = (double)m;
     double en = 0.0;
-    /* Tarama yalnız puan ister. Kazanan periyodun ayrıntıları için
-     * aşağıdaki seri karşılaştırma sırası ve eşitlik kuralı korunur. */
-    if (!j_en) {
-        for (int d = 0; d < a->nsure; d++) {
-            int k = a->kutu_sure[d];
-            if (k > a->qmax * nb) break;
-            #pragma omp simd reduction(max:en)
-            for (int j = 0; j < nb; j++) {
-                double s = S[j + k] - S[j];
-                double r = C[j + k] - C[j];
-                int uygun = (s < 0.0) & (r >= 3.0) & (r < N);
-                double pay = uygun ? s * s : 0.0;
-                double payda = uygun ? r * (N - r) : 1.0;
-                double puan = pay / payda;
-                en = puan > en ? puan : en;
-            }
-        }
-        return en;
-    }
     *j_en = -1;
     for (int d = 0; d < a->nsure; d++) {
         int k = a->kutu_sure[d];
@@ -349,7 +317,8 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
         int son = bas + blok_boyu < nf ? bas + blok_boyu : nf;
         for (int k = bas; k < son; k++) {
             double P = 1.0 / (fmin * exp(k * lnadim));
-            sr[k] = sqrt(bls_periyot(tt, x, m, P, a, &yerel, NULL, NULL, NULL, NULL));
+            int j, d; double s, r;
+            sr[k] = sqrt(bls_periyot(tt, x, m, P, a, &yerel, &j, &d, &s, &r));
         }
         free(yerel.S); free(yerel.C);
     }
@@ -358,7 +327,7 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     /* Spektrum düzeltme: SR(P) uzun periyotlara doğru yükselir (daha çok faz denemesi, daha az
      * geçiş). Her SPEKTRUM_ADIM frekansta bir, ±SPEKTRUM_YARIM komşunun medyanı alınır; aradaki
      * değerler doğrusal ara değerlenir ve SR'den çıkarılır. argmax ve SDE düzeltilmiş spektrumdan.
-     * TODO(OpenMP) [iç paralellik]: q döngüsü bağımsızdır; tampon thread'e özel olmalı. */
+     * Spektrum düzeltmesi tek tamponla sıralı yürütülür. */
     int na = (nf - 1) / SPEKTRUM_ADIM + 1;
     double *med = malloc((size_t)na * sizeof(double));
     double *srd = malloc((size_t)nf * sizeof(double));
@@ -394,7 +363,7 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     double ort = top / nf, std = sqrt(fmax(top2 / nf - ort * ort, 1e-30));
 
     double P = 1.0 / (fmin * exp(k_en * lnadim));
-    int j, d = 0; double s, r;
+    int j, d; double s, r;
     Tampon tb = { malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
                   malloc((size_t)(nbmax + kmax + 2) * sizeof(double)) };
     bls_periyot(tt, x, m, P, a, &tb, &j, &d, &s, &r);
@@ -414,41 +383,20 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
 /* ------------------------------------------------------------------ tüm paket */
 typedef struct { const Yildiz *y; int m; const Ayar *a; Aday *c; } Is;
 
-typedef struct {
-    int idx;
-    double maliyet;
-} YildizIs;
-
-static int lpt_karsilastir(const void *a, const void *b)
-{
-    const YildizIs *ya = (const YildizIs *)a;
-    const YildizIs *yb = (const YildizIs *)b;
-    if (yb->maliyet > ya->maliyet) return 1;
-    if (yb->maliyet < ya->maliyet) return -1;
-    return (ya->idx > yb->idx) - (ya->idx < yb->idx);
-}
-
 static void hepsini_isle(void *arg)
 {
     Is *is = arg;
-    int m = is->m;
-    /* İ2: n × zaman aralığı büyük olan yıldızları önce dağıt.
-     * Adaylar giriş sırasındaki konumlarına yazılır. */
-    YildizIs *liste = malloc((size_t)m * sizeof(*liste));
-    if (!liste) exit(EXIT_FAILURE);
-    for (int k = 0; k < m; k++) {
-        const Yildiz *y = &is->y[k];
-        double taban = y->n > 1 ? y->t[y->n - 1] - y->t[0] : 0.0;
-        liste[k] = (YildizIs){k, y->n * taban};
+    /* Tek ekip; single yıldız görevlerini yalnızca bir kez oluşturur. */
+    #pragma omp parallel
+    {
+        #pragma omp single
+        {
+            for (int k = 0; k < is->m; k++) {
+                #pragma omp task firstprivate(k) shared(is)
+                yildiz_ara(&is->y[k], is->a, &is->c[k]);
+            }
+        }
     }
-    qsort(liste, (size_t)m, sizeof(*liste), lpt_karsilastir);
-
-    #pragma omp parallel for schedule(dynamic, 1)
-    for (int i = 0; i < m; i++) {
-        int k = liste[i].idx;
-        yildiz_ara(&is->y[k], is->a, &is->c[k]);
-    }
-    free(liste);
 }
 
 /* ------------------------------------------------------------------ çıktı ve karşılaştırma */
