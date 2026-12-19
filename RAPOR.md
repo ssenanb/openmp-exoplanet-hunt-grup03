@@ -14,21 +14,24 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 ## 2. Paralelleştirme stratejisi
 
+![Şekil 1. OpenMP ile BLS aramasında iş dağıtımı](sekil/parallel_strategies.svg)
+
 | Adım | Başlık | Açıklama |
 | :--- | :--- | :--- |
 | **Z1** | Dış yıldız döngüsünün paralelleştirilmesi | `kod/bls_paralel_z1.c` içindeki `hepsini_isle` fonksiyonunun içindeki yıldız döngüsü `#pragma omp parallel for` ile paralelleştirildi. `static`, `dynamic,1` ve `guided` schedule türleri G1, G2 ve G3 veri setleri üzerinde karşılaştırıldı. |
 | **Z2** | İç paralellik | Yıldızlar sırayla işlendi. Her yıldız için `yildiz_ara()` fonksiyonundaki periyot denemeleri `omp parallel` ve `omp for` ile thread’lere dağıtıldı. Her thread, `S` ve `C` tamponlarını paralel bölge içinde bir kez ayırıp kendi denemelerinde yeniden kullandı. Her denemenin puanı `sr[k]` dizisindeki ilgili konuma yazıldı. `schedule(runtime)` üzerinden chunk boyu yeniden derleme yapılmadan değiştirildi. |
 | **Z3** | Toplam ve deterministik argmax indirgemesi | `kod/bls_paralel_z3.c`, düzeltilmiş spektrumun toplamını ve kareler toplamını `reduction(+:top,top2)` ile hesaplar. `EnIyi` puanı ve periyot indeksini birlikte tutar. `declare reduction(en_iyi:...)` için her iş parçacığı `{-INFINITY, INT_MAX}` ile başlar. Birleştirmede büyük puan, eşitlikte küçük indeks seçilerek seri kural korunur. İndirgemede `schedule(static)` kullanılır. Yıldız ve periyot taramaları seridir. Toplama sırası değişebildiğinden SDE uyumu toleransla denetlenir. |
+
+![Şekil 2. Z3 deterministik argmax ve toplamlar](sekil/deterministic_reduction.svg)
+
+| Adım | Başlık | Açıklama |
+| :--- | :--- | :--- |
 | **Z4-A** | İç içe paralellik ile birleşik strateji | G1'deki dış, G3'teki iç paralellik ve G2'deki yük dengesizliği dikkate alınarak Z1, Z2 ve Z3 adımları `kod/bls_paralel_z4-1.c` içinde birleştirildi. `omp_set_max_active_levels(2)` ile iç içe `parallel for` kullanılarak aşırı abonelik sınırlandırıldı ve tüm girdilere ortak bir strateji kuruldu. |
 | **Z4-B** | Görev tabanlı arama | Tek bir OpenMP ekibinde `single`, yıldız başına bir `task` oluşturur. Her yıldızın periyotları en çok 512 denemelik bloklara ayrılır. `taskloop grainsize(1)` her bloğu aynı ekibe ayrı bir görev olarak verir. Böylece G3’te de ekip periyot taramasına birlikte katılır. Her blok kendi tamponunu kullanır ve spektrumun kendi indekslerine yazar. Bloklar tamamlanınca spektrum düzeltilir ve indirgemede eşit puanlı periyotlardan küçük indeksli olan seçilir. |
 | **İ1** | Z2 üzerinde SIMD | Her noktanın faz kutusu `omp simd` ile hesaplandı ve kutu toplamları sıralı güncellendi. Geçersiz pencerelere sıfır puan verildi ve en yüksek puan `reduction(max:en)` ile bulundu. Kazanan periyodun başlangıç kutusu ve süresi seri sürümün karşılaştırma sırasıyla belirlendi. |
 | **İ2** | Tahmini maliyete göre LPT sıralaması ve dinamik dağıtım | `kod/bls_paralel_i2.c`'deki `hepsini_isle` fonksiyonunda her yıldız için `n x T` maliyeti hesaplandı ve orijinal diziler korunarak indeks dizisi `qsort` ile azalan sıralandı. Yıldız döngüsü `schedule(dynamic, 1)` ile paralelleştirilerek en maliyetli yıldızların erken başlatılması sağlandı. |
 | **İ3** | Önceden binleme | `kod/bls_paralel_z4_task.c`'deki `--onbin 10`, eğilim giderildikten sonra zaman ve akıyı 10 dakikalık aralıklarda ortalayarak özellikle 2 dakikalık eğrilerde BLS’nin işlediği nokta sayısını azaltır. İki koşul aynı Task sürümü ve iş parçacığı sayısıyla karşılaştırıldı. Seri referans kontrolü binleme kapalıyken yapıldı. |
 | **İ4** | Z2 üzerinde paralel detrend | Her thread, ardışık bir zaman aralığının kayan medyanlarını kendi tamponu ve pencere sınırlarıyla hesapladı. Sonuçlar özgün indekslerine yazıldı. Tüm thread’ler bitince geçerli noktalar zaman sırasına göre sıkıştırıldı. |
-
-![Şekil 1. OpenMP ile BLS aramasında iş dağıtımı](sekil/parallel_strategies.svg)
-
-![Şekil 2. Z3 deterministik argmax ve toplamlar](sekil/deterministic_reduction.svg)
 
 ## 3. Ölçüm ortamı
 
@@ -53,7 +56,7 @@ Bu çalışmada yıldızlar arası iş dağıtımı, periyot taraması, indirgem
 
 Ham veride Z4-A ölçümleri `z3_indirgeme` etiketiyle kaydedildi. Bu ölçümlerde `p=1`, dış ekipte bir, iç ekipte sekiz iş parçacığı kullanılan `1x8` düzenini gösterir.
 
-Aşağıdaki tablo ayrı bir oturuma aittir.
+Şekil 3(a) her iki turda Z4-A için `1×8`, `IC_ESIK=256` ve `dynamic,1` ayarlarını, Z4-B için 512 periyotluk blokları esas alır. Aşağıdaki tablo ayrı bir oturuma aittir.
 
 | Yerel karşılaştırma (s) | G1 | G2 | G3 |
 |---|---:|---:|---:|
@@ -115,7 +118,7 @@ Aşağıdaki tablo ayrı bir oturuma aittir.
 
 [13 Aralık G1–G3 bench.h kayıtları (CSV)](https://raw.githubusercontent.com/ssenanb/openmp-exoplanet-hunt-grup03/main/sonuc/olcumler.csv)
 
-**Tablo 2.3** incelendiğinde, dış paralellik çekirdekleri besleyemediği için ölçeklenememektedir (`P_mant = 16`'da `static 15.435 s`, `dynamic,1 11.343 s`). Buna karşın periyot düzeyindeki iç paralellik uzun taramaları parçalayarak süreyi`P_mant = 16`'da 1.932 s'ye çekerken, en yüksek hızlanma son strateji (Z4) ile elde edilmiştir.
+**Tablo 2.3**’te G3 tek yıldız içerdiğinden dış paralellikte iş tek iş parçacığında kaldı. 16 iş parçacığında en kısa süreyi Z4-B (1,665 s) verdi. Her yöntemin kendi seri referansına göre en yüksek hızlanmayı Z2 sağladı (5,76 kat). Z4-B’nin hızlanması 5,45 kat oldu.
 
 [![Şekil 4. G1, G2 ve G3 hızlanması](sekil/onizleme/scalability.svg)](sekil/scalability.pdf)
 

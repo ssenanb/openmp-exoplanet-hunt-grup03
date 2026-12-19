@@ -154,20 +154,36 @@ def z4_secimi():
     fig, (sol, sag) = plt.subplots(1, 2, figsize=(7.16, 2.95))
     fig.subplots_adjust(left=0.095, right=0.98, top=0.88, bottom=0.28, wspace=0.36)
     sekil_notu(fig, r"Yerel ölçümler ($p=8$). Her turda 1 ısınma ve 5 ölçüm.")
-    karsilastirma = oku(OLCUM / "z4_karsilastirma.csv")
-    konum = np.arange(3)
-    for i, (satir, ad, renk, tarama) in enumerate(zip(
-        karsilastirma, ("Z4-B · Görev, 512", "Z4-A · İç içe"), (GRI, MUREKKEP), ("", "///")
-    )):
-        deger = [float(satir[g]) for g in ("G1", "G2", "G3")]
-        sutun = sol.bar(konum + 0.21 * (2 * i - 1), deger, 0.37,
-                        color=renk if not tarama else "white", edgecolor=renk,
-                        linewidth=0.8, hatch=tarama, label=ad)
-        sol.bar_label(sutun, labels=[sayi(t, 3) for t in deger], padding=2, fontsize=7.7)
-    sol.set_xticks(konum, ("G1", "G2", "G3"))
-    sol.set_ylim(0, 4.95)
-    eksen(sol, "(a) Yöntem karşılaştırması", "", r"Süre $T_p$ (s)")
-    sol.legend(loc="upper center", bbox_to_anchor=(0.51, -0.13), ncol=2, columnspacing=1)
+    kayit = {}
+    for r in oku(OLCUM / "z4_iki_tur.csv"):
+        if r["yontem"] == "Z4-A" and (r["ekip"], r["ic_esik"], r["ic_zamanlama"]) == ("1x8", "256", "dynamic,1"):
+            yontem = "Z4-A"
+        elif r["yontem"] == "Z4-B" and (r["ekip"], r["blok_boyutu"]) == ("8", "512"):
+            yontem = "Z4-B"
+        else:
+            continue
+        anahtar = (r["girdi"], r["tur"], yontem)
+        if r["dogru"] != "1" or anahtar in kayit:
+            raise ValueError(f"Geçersiz veya yinelenen Z4 ölçümü {anahtar}")
+        kayit[anahtar] = float(r["medyan_s"])
+
+    girdiler = ("G1-ffi", "G2-karisik", "G3-uzun")
+    for i, girdi in enumerate(girdiler):
+        x = np.array([3*i, 3*i + 1.35])
+        for j, yontem in enumerate(("Z4-A", "Z4-B")):
+            sureler = [kayit[girdi, tur, yontem] for tur in ("1", "2")]
+            sol.plot(x, sureler, label=yontem if i == 0 else None, **CIZGI[1-j])
+            for tur, sure in enumerate(sureler, 1):
+                diger = kayit[girdi, str(tur), ("Z4-B", "Z4-A")[j]]
+                etiket = f"{yontem[-1]} {sayi(sure, 3)}" if abs(sure - diger) < 0.1 else sayi(sure, 3)
+                sol.annotate(etiket, (x[tur-1], sure), xytext=(0, 8 if sure > diger else -13),
+                             textcoords="offset points", ha="center", fontsize=7)
+        if i:
+            sol.axvline(3*i - 0.825, color=IZGARA, lw=0.7)
+    sol.set_xticks([3*i + 0.675 for i in range(3)], ("G1", "G2", "G3"))
+    sol.set(xlim=(-0.8, 8.15), ylim=(1, 4.2))
+    eksen(sol, "(a) Her girdide 1. ve 2. tur", "", r"Tur medyanı $T_p$ (s)")
+    sol.legend(["Z4-A · İç içe", "Z4-B · Görev"], loc="upper center", bbox_to_anchor=(0.51, -0.13), ncol=2)
     turlar = oku(VERI / "z4_blok_turlari.csv")
     for i, (blok, stil) in enumerate(zip((256, 512), (CIZGI[1], CIZGI[0]))):
         deger = {int(r["tur"]): float(r["medyan_s"]) for r in turlar
