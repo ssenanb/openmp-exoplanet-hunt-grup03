@@ -13,7 +13,7 @@ OPENMP  ?= -fopenmp
 BENCH   := ../ortak
 PY      ?= python3
 
-PROGRAMLAR := bls_seri bls_paralel bls_paralel_z1 bls_paralel_z2 bls_paralel_z3 \
+PROGRAMLAR := bls_seri bls_paralel bls_paralel_birlesik bls_paralel_z1 bls_paralel_z2 bls_paralel_z3 \
               bls_paralel_z4-1 bls_paralel_z4_task bls_paralel_i1 bls_paralel_i2 bls_paralel_i4
 Z3_TEST := ../.cache/z3/test_indirgeme_gcc
 Z4_TEST := ../.cache/z4-task/test_indirgeme
