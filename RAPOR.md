@@ -242,12 +242,12 @@ kod/bls_paralel_i1.c:237:32: optimized: loop vectorized using 32 byte vectors
 
 **Tablo 9. İnceleme formları özeti**
 
-| TIC | Periyot (g) | Derinlik (ppm) | SDE | Bayraklar | Grubun kararı | Diğer grubun kararı |
-|---|---|---|---|---|---|---|
-| 238785348 | 12,28072 | 14.334,7 | 9,7046 | Yok | [Belirsiz](inceleme/TIC_238785348.md) | Bekleniyor |
-| 386262459 | 2,66701 | 13.118,6 | 8,8873 | Yok | [Örten çift yıldız](inceleme/TIC_386262459.md) | Bekleniyor |
-| 255590987 | 1,29523 | 18.685,8 | 7,3995 | Yok | [Yıldız değişkenliği olası](inceleme/TIC_255590987.md) | Bekleniyor |
-| 813529007 | 4,02857 | 5.589,1 | 7,2704 | Yok | [Belirsiz](inceleme/TIC_813529007.md) | Bekleniyor |
+| TIC | Periyot (g) | Derinlik (ppm) | SDE | Bayraklar | Grubun kararı |
+|---|---|---|---|---|---|
+| 238785348 | 12,28072 | 14.334,7 | 9,7046 | Yok | [Belirsiz](inceleme/TIC_238785348.md) |
+| 386262459 | 2,66701 | 13.118,6 | 8,8873 | Yok | [Örten çift yıldız](inceleme/TIC_386262459.md) |
+| 255590987 | 1,29523 | 18.685,8 | 7,3995 | Yok | [Yıldız değişkenliği olası](inceleme/TIC_255590987.md) |
+| 813529007 | 4,02857 | 5.589,1 | 7,2704 | Yok | [Belirsiz](inceleme/TIC_813529007.md) |
 
 Grup 03’ün [18 ön değerlendirmesinde](inceleme/) 9 aday belirsiz kaldı, 6 adayda aletsel etki veya yıldız değişkenliği, 3 adayda örten çift yıldız olasılığı öne çıktı. Tablo 9 için otomatik bayrak almayan dört örnek seçildi. Bu örnekler eksik gözlemlerin, katalog eşleşmesinin, yıldız değişkenliğinin ve komşu yıldızdan gelen ışığın kararı nasıl etkilediğini gösteriyor.
 
